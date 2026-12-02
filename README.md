@@ -4,7 +4,14 @@ Screen donor–recipient pairings for genetic rescue from a joint SNP VCF. The s
 
 ## Install on Linux
 
-The public Conda channel provides **donor-screen 0.2.10** for Linux x86-64. Run this in the Conda environment where you want to use the tool.
+Install from [Bioconda](https://anaconda.org/bioconda/donor-screen) in your active Linux Conda environment. The first official release is **0.2.9**.
+
+```bash
+conda install -c conda-forge -c bioconda donor-screen
+donor-screen --help
+```
+
+The project Conda channel also provides **0.2.10** for Linux x86-64, including the screening figures used in the example below.
 
 ```bash
 conda install -c https://raw.githubusercontent.com/yzzzzz7/donor-screen-conda/main \
@@ -12,7 +19,7 @@ conda install -c https://raw.githubusercontent.com/yzzzzz7/donor-screen-conda/ma
 donor-screen --help
 ```
 
-Installation fetches PLINK, bcftools, Java and R dependencies, along with the required Beagle and RZooRoH versions. KING is provided by PLINK 2. The [official Bioconda submission](https://github.com/bioconda/bioconda-recipes/pull/72231) is under review. See the [Linux installation test](https://github.com/yzzzzz7/donor-screen-conda/actions/runs/45801557968).
+Installation fetches PLINK, bcftools, Java and R dependencies, along with the required Beagle and RZooRoH versions. KING is provided by PLINK 2. The [Bioconda recipe](https://github.com/bioconda/bioconda-recipes/pull/72231) is maintained in bioconda-recipes. See the [Linux installation test](https://github.com/yzzzzz7/donor-screen-conda/actions/runs/45926268146).
 
 ## Copy-and-run synthetic example
 
