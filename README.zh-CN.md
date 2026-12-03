@@ -1,0 +1,86 @@
+# donor-screen
+
+[English](README.md)
+
+基于联合 SNP VCF 筛选遗传拯救中的供体及受体配对方案。软件以亲缘关系和预测的近期同祖纯合（HBD）为约束，在满足条件的方案中，优先选择预计能引入更多受体种群中未观测到的稀有等位基因的方案。
+
+## Linux 安装
+
+推荐在独立的 Conda 环境中通过 [Bioconda](https://anaconda.org/bioconda/donor-screen) 安装。首个 Bioconda 正式发布版本为 **0.2.9**。创建独立环境可以避免改变 `base` 或其他科研软件环境中的依赖。
+
+```bash
+conda create -n donor-screen --override-channels -c conda-forge -c bioconda \
+  --strict-channel-priority --no-default-packages donor-screen
+conda activate donor-screen
+donor-screen --help
+```
+
+项目自建 Conda 渠道还提供 Linux x86-64 平台的 **0.2.10** 版本，包含下方示例中的筛选结果图。若需要从该渠道安装此版本，请创建另一个独立环境：
+
+```bash
+conda create -n donor-screen-0210 --override-channels \
+  -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
+  -c conda-forge -c bioconda --strict-channel-priority --no-default-packages \
+  donor-screen=0.2.10
+conda activate donor-screen-0210
+donor-screen --help
+```
+
+安装时会自动获取 PLINK、bcftools、Java 和 R 等依赖，以及所需版本的 Beagle 和 RZooRoH。KING 亲缘关系由 PLINK 2 计算。[Bioconda 配方](https://github.com/bioconda/bioconda-recipes/pull/72231) 在 bioconda-recipes 中维护。参见 [Linux 安装测试](https://github.com/yzzzzz7/donor-screen/actions/runs/45926268146)。
+
+## 可直接运行的模拟数据示例
+
+安装 donor-screen 0.2.10 后，在仓库根目录运行以下命令。示例使用模拟 VCF，计划引入 **2 个供体、繁育 3 个 F1 后代**，并针对每个亲本配对模拟 **50 个 F1 后代**以估计 FROH。
+
+```bash
+donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-two-donors
+```
+
+**[测试 VCF](test/input/synthetic-contrast.vcf.gz)** · **[完整的 18 个配对 Excel 结果](https://yzzzzz7.github.io/donor-screen/05_pairwise/results.xlsx)** · [中英文示例报告](https://yzzzzz7.github.io/donor-screen/)
+
+18 个配对的预期 F1 SNP 杂合率为 **14.7%–23.4%**。18 个配对的总 FROH 均大于零，其中 6 个配对的长片段 FROH（>1 Mb）大于零。入选的双供体方案预计新增 **650.0** 个稀有等位基因，而高杂合率参考方案为 **147.5** 个。
+
+示例使用人工构建的基因型与 CDS 注释，不代表真实种群的实证结果。完整配对工作簿保留全部 18 个配对，首列为 KING 系数，两个 FROH 指标均有结果。
+
+## 使用自己的数据
+
+输入经过排序和质量控制的二倍体双等位 SNP 联合 VCF，以及以制表符分隔的样本角色表。
+
+| 输入文件 | 内容 |
+| --- | --- |
+| `joint.vcf.gz` | 受体、候选供体及其他参考样本的基因型 |
+| `roles.tsv` | VCF 样本 ID 及其角色、常染色体列表、参考基因组长度和 KING 标记面板设置。参见[示例样本表](test/input/roles.tsv)。 |
+| `autosomes.bed` | 常染色体全长坐标，用于可选的后代 FROH 预测，通过 `--froh-bed` 指定。 |
+| `coding.tsv` | 与等位基因匹配、经过整理的 CDS 注释，用于可选的错义比例 R 计算，通过 `--cds-sites` 指定。 |
+
+基础筛选计算预计新增稀有等位基因数、后代 SNP 杂合率和近期 HBD：
+
+```bash
+donor-screen joint.vcf.gz roles.tsv --out run1
+```
+
+如需计算 FROH 和 R，将上面示例命令中的输入路径替换为自己的文件。
+
+| 参数 | 功能 |
+| --- | --- |
+| `-k 2` / `--donors 2` | 评估恰好引入 2 个供体的方案及不引入供体的对照。使用 `--max-donors 2` 可同时比较引入 1 个、2 个供体及对照方案。 |
+| `-n 3` / `--offspring 3` | 每个方案计划繁育 3 个 F1 后代，默认值为 3。 |
+| `-r 50` / `--froh-replicates 50` | 每个亲本配对模拟 50 个 F1 后代以估计 FROH，默认值为 100，需要指定 `--froh-bed`。 |
+| `-t 8` / `--threads 8` | 为 PLINK 2 的 KING 分析与 Beagle 定相使用 8 个线程，默认值为 4。FROH 批次依次运行。 |
+
+供体数与计划繁育的 F1 数均支持 1–3，且供体数不能超过计划 F1 数。上述示例计划繁育 3 个 F1，每个配对通过 50 次后代模拟估计 FROH。请使用新的输出目录。完整输入格式及参数见[使用说明（英文）](usage.md)。
+
+## 查看结果
+
+| 输出 | 内容 |
+| --- | --- |
+| `report.html` | 汇总表、图件及 Excel 下载链接；默认为英文，支持 **中文 / English** 切换。 |
+| `01_selection/`、`02_pairings/`、`03_combinations/` | 筛选汇总、推荐配对及候选供体组合。 |
+| `05_pairwise/results.xlsx` | 英文工作簿，每行对应一个受体–供体配对，首列为 KING 系数。启用 FROH 时，每个配对均提供两个 FROH 指标。 |
+| `04_predicted_froh/` | 可选的总 FROH 与长片段 FROH 预测，用于比较入选方案、高杂合率参考方案及不引入供体的对照。 |
+
+如需计算已测序个体的观测 FROH，请使用 `donor-screen froh --help` 查看参数。
+
+### 筛选结果图解读
+
+对于每个存在可行解且供体数不为零的方案，`01_selection/selected-plan-k*.svg` 展示入选供体、计划后代中预计新增的不同稀有等位基因数（去重计数）、平均 F1 SNP 杂合率、近期 HBD、R 和可选的 FROH 估计。`02_pairings/planned-matings-k*.svg` 展示各供体与受体的配对关系及计划繁育的 F1 数。`03_combinations/eligible-combinations.svg` 展示通过约束条件的候选组合数。HTML 报告嵌入这些图件，Excel 表格保留高杂合率参考方案及所有逐对估计结果。

@@ -1,21 +1,28 @@
 # donor-screen
 
+[简体中文](README.zh-CN.md)
+
 Screen donor–recipient pairings for genetic rescue from a joint SNP VCF. The software applies kinship and predicted recent HBD limits, then ranks eligible plans by their expected gain of rare alleles absent from the recipient population.
 
 ## Install on Linux
 
-Install from [Bioconda](https://anaconda.org/bioconda/donor-screen) in your active Linux Conda environment. The first official release is **0.2.9**.
+Install from [Bioconda](https://anaconda.org/bioconda/donor-screen) in a dedicated Conda environment (recommended). The first official release is **0.2.9**. Creating a separate environment avoids changing packages in `base` or other research environments.
 
 ```bash
-conda install -c conda-forge -c bioconda donor-screen
+conda create -n donor-screen --override-channels -c conda-forge -c bioconda \
+  --strict-channel-priority --no-default-packages donor-screen
+conda activate donor-screen
 donor-screen --help
 ```
 
-The project Conda channel also provides **0.2.10** for Linux x86-64, including the screening figures used in the example below.
+Alternatively, the project Conda channel provides **0.2.10** for Linux x86-64, including the screening figures used in the example below. To install this version in a separate environment:
 
 ```bash
-conda install -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
-  -c conda-forge -c bioconda donor-screen=0.2.10
+conda create -n donor-screen-0210 --override-channels \
+  -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
+  -c conda-forge -c bioconda --strict-channel-priority --no-default-packages \
+  donor-screen=0.2.10
+conda activate donor-screen-0210
 donor-screen --help
 ```
 
