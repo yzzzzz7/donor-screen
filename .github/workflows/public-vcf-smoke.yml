@@ -25,7 +25,7 @@ jobs:
         shell: bash -el {0}
         run: |
           conda install -y -c conda-forge -c bioconda openpyxl
-          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen-conda/main -c conda-forge -c bioconda donor-screen=0.2.10
+          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.10
       - name: Run the documented synthetic example
         shell: bash -el {0}
         run: |

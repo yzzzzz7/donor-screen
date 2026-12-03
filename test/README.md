@@ -1,6 +1,6 @@
 # Synthetic public example
 
-[Synthetic VCF](input/synthetic-contrast.vcf.gz) · [Complete pairwise Excel](expected/outputs/05_pairwise/results.xlsx) · [Bilingual report](https://yzzzzz7.github.io/donor-screen-conda/)
+[Synthetic VCF](input/synthetic-contrast.vcf.gz) · [Complete pairwise Excel](expected/outputs/05_pairwise/results.xlsx) · [Bilingual report](https://yzzzzz7.github.io/donor-screen/)
 
 The repository ships one example VCF and one expected Excel workbook. The independent artificial dataset has six recipients, three candidate donors, three additional reference samples, and 8,680 markers on one simulated chromosome. All genotypes and CDS labels are synthetic.
 

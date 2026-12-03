@@ -14,12 +14,12 @@ donor-screen --help
 The project Conda channel also provides **0.2.10** for Linux x86-64, including the screening figures used in the example below.
 
 ```bash
-conda install -c https://raw.githubusercontent.com/yzzzzz7/donor-screen-conda/main \
+conda install -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
   -c conda-forge -c bioconda donor-screen=0.2.10
 donor-screen --help
 ```
 
-Installation fetches PLINK, bcftools, Java and R dependencies, along with the required Beagle and RZooRoH versions. KING is provided by PLINK 2. The [Bioconda recipe](https://github.com/bioconda/bioconda-recipes/pull/72231) is maintained in bioconda-recipes. See the [Linux installation test](https://github.com/yzzzzz7/donor-screen-conda/actions/runs/45926268146).
+Installation fetches PLINK, bcftools, Java and R dependencies, along with the required Beagle and RZooRoH versions. KING is provided by PLINK 2. The [Bioconda recipe](https://github.com/bioconda/bioconda-recipes/pull/72231) is maintained in bioconda-recipes. See the [Linux installation test](https://github.com/yzzzzz7/donor-screen/actions/runs/45926268146).
 
 ## Copy-and-run synthetic example
 
@@ -29,7 +29,7 @@ After installing donor-screen 0.2.10, run this command from the repository root.
 donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-two-donors
 ```
 
-**[Test VCF](test/input/synthetic-contrast.vcf.gz)** · **[Complete 18-pair Excel workbook](https://yzzzzz7.github.io/donor-screen-conda/05_pairwise/results.xlsx)** · [Bilingual report](https://yzzzzz7.github.io/donor-screen-conda/)
+**[Test VCF](test/input/synthetic-contrast.vcf.gz)** · **[Complete 18-pair Excel workbook](https://yzzzzz7.github.io/donor-screen/05_pairwise/results.xlsx)** · [Bilingual report](https://yzzzzz7.github.io/donor-screen/)
 
 Across the 18 pairs, expected F1 SNP heterozygosity ranges from **14.7% to 23.4%**. Total FROH is above zero in **18 pairs** and long FROH (>1 Mb) is above zero in **6 pairs**. The selected two-donor plan adds **650.0** expected rare alleles versus **147.5** for the high-heterozygosity reference.
 
