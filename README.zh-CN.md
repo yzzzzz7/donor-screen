@@ -6,7 +6,7 @@
 
 ## Linux 安装
 
-推荐在独立的 Conda 环境中通过 [Bioconda](https://anaconda.org/bioconda/donor-screen) 安装。首个 Bioconda 正式发布版本为 **0.2.9**。创建独立环境可以避免改变 `base` 或其他科研软件环境中的依赖。
+[Bioconda](https://anaconda.org/bioconda/donor-screen) 渠道提供官方版本，首个正式发布版本为 **0.2.9**。使用已知疾病变异筛查，请按下方项目渠道命令安装 **0.2.14**。创建独立环境可以避免改变 `base` 或其他科研软件环境中的依赖。
 
 ```bash
 conda create -n donor-screen --override-channels -c conda-forge -c bioconda \
@@ -27,6 +27,16 @@ donor-screen --help
 ```
 
 安装时会自动获取 PLINK、bcftools、Java 和 R 等依赖，以及所需版本的 Beagle 和 RZooRoH。KING 亲缘关系由 PLINK 2 计算。[Bioconda 配方](https://github.com/bioconda/bioconda-recipes/pull/72231) 在 bioconda-recipes 中维护。参见 [Linux 安装测试](https://github.com/yzzzzz7/donor-screen/actions/runs/45926268146)。
+
+## 更新已知变异数据库
+
+通过项目渠道安装 **0.2.14** 后，运行以下命令建立本地 OMIA 数据库：
+
+```bash
+donor-screen update-known-db --output omia-known.json
+```
+
+**更新提醒：**建议每月或开展新分析前重复运行一次该命令，以获取 OMIA 的最新数据。更新由用户**手动发起，不会自动更新**；下载的原始压缩包约 190 MiB。再次使用相同输出路径即可更新，分析结果会记录数据库校验值，便于追溯。
 
 ## 可直接运行的模拟数据示例
 
