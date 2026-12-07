@@ -25,7 +25,7 @@ jobs:
         shell: bash -el {0}
         run: |
           conda install -y -c conda-forge -c bioconda openpyxl
-          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.12
+          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.13
       - name: Run the documented synthetic example
         shell: bash -el {0}
         run: |
@@ -100,7 +100,7 @@ jobs:
           base="$RUNNER_TEMP/single-fixture"
           mkdir "$base"
           cp test/input/synthetic-contrast.vcf.gz "$base/fixture.vcf.gz"
-          donor-screen "$base/fixture.vcf.gz" test/input/roles.tsv -n 1 --max-donors 1 -t 2 --java-memory 2g --out "$base/basic"
+          donor-screen "$base/fixture.vcf.gz" test/input/roles.tsv -n 1 --max-donors 1 -t 2 --java-memory 2g --known-database test/input/mapping-example.json --known-species "Synthetic example" --known-source-fasta test/input/mapping-source.fa --reference-fasta test/input/mapping-target.fa --out "$base/basic"
           bcftools index "$base/fixture.vcf.gz"
           bcftools query -l "$base/fixture.vcf.gz" > "$base/samples.txt"
           donor-screen froh "$base/fixture.vcf.gz" "$base/samples.txt" test/input/autosomes.bed --chr-set 1 --out "$base/observed"
@@ -113,6 +113,10 @@ jobs:
           result = json.loads((base / "basic/results.json").read_text())
           assert [row["k"] for row in result["results"]] == [0, 1]
           assert "predicted_froh" not in result
+          known = json.loads((base / "basic/06_known_variants/results.json").read_text())
+          assert len(known) == 18 and all(row["status"] == "matched" for row in known)
+          assert (base / "basic/06_known_variants/mapping.xlsx").exists()
+          assert (base / "basic/06_known_variants/database-provenance.json").exists()
           assert all(row["r"] is None for row in result["pairwise"])
           book = load_workbook(base / "observed/froh.xlsx", read_only=True)
           assert len(list(book.active.values)) == 13
@@ -128,11 +132,14 @@ jobs:
           p=Path(os.environ['RUNNER_TEMP']) / 'mapping-test'
           rows=json.loads(p.with_suffix('.mapping.json').read_text())
           assert len(rows)==1 and rows[0]['mapping_status']=='matched'
-          assert rows[0]['target_chrom']=='target1' and rows[0]['target_pos']==44
+          assert rows[0]['target_chrom']=='1' and rows[0]['target_pos']==29488
           assert rows[0]['target_ref']=='A' and rows[0]['effect_allele']=='G'
           with p.with_suffix('.known-variants.tsv').open() as f: out=list(csv.DictReader(f, delimiter='\t'))
           assert len(out)==1 and out[0]['inheritance']=='recessive'
           PYTHON
+      - name: Test the known-database updater
+        shell: bash -el {0}
+        run: python test/test_update_known.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

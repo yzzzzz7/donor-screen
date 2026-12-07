@@ -91,8 +91,10 @@ donor-screen joint.vcf.gz roles.tsv --out run1
 
 ### OMIA 数据引用
 
-欧亚猞猁案例使用 [OMIA 动物遗传数据库](https://omia.org/)的信息。引用：Nicholas, F. W., Tammen, I. & Sydney Informatics Hub, *Online Mendelian Inheritance in Animals*, https://doi.org/10.25910/2AMR-PV70。OMIA 数据由 Sydney Informatics Hub 提供软件支持，资金来自 Ronald Bruce Anstee 对悉尼大学兽医学院 AHIDA 的遗赠。当前版本不会自动下载或更新 OMIA 数据库，`--known-variants` 仍需提供整理好的文件。
+欧亚猞猁案例使用 [OMIA 动物遗传数据库](https://omia.org/)的信息。引用：Nicholas, F. W., Tammen, I. & Sydney Informatics Hub, *Online Mendelian Inheritance in Animals*, https://doi.org/10.25910/2AMR-PV70。OMIA 数据由 Sydney Informatics Hub 提供软件支持，资金来自 Ronald Bruce Anstee 对悉尼大学兽医学院 AHIDA 的遗赠。安装后运行 `donor-screen update-known-db --output omia-known.json` 从 OMIA 官方下载并建立或更新本地库；更新由用户主动发起，记录来源及校验值，软件包不再分发 OMIA 数据。
 
-### 参考基因组坐标匹配
+### 已知疾病相关变异筛查
 
-使用 `donor-screen map-known --database curated.json --species "Scientific name" --source-fasta source.fa --target-fasta target.fa --out-prefix mapped`，可对位点两侧各 40 bp 进行正反链匹配；只有唯一匹配且遗传方式受支持的位点进入 `mapped.known-variants.tsv`，供 `--known-variants` 使用。目标 FASTA 必须与 VCF 参考基因组一致。完整匹配状态保存在 JSON 中。本版本尚不自动下载或更新数据库。
+安装后运行 `donor-screen update-known-db --output omia-known.json` 下载 OMIA 官方数据并建立本地库。原始压缩包约 190 MiB；以后重复该命令即可更新，分析时不会自动覆盖。
+
+在常规命令后添加 `--known-database omia-known.json --known-species "Lynx lynx" --reference-fasta reference.fa`。软件从 NCBI 获取位点两侧序列，匹配输入 VCF 使用的参考基因组，只有唯一匹配并且遗传方式受支持的双等位常染色体 SNP 用于后代预测。离线可另加 `--known-source-fasta source.fa`。匹配 Excel、数据库来源和配对结果位于 `06_known_variants/`；无法匹配不代表没有变异。结果不改变供体排序。

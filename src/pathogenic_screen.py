@@ -97,7 +97,7 @@ def report_pathogenic(vcf_path, sites_path, data, out):
                              inheritance=site["inheritance"].lower(), recipient_gt=rg, donor_gt=dg,
                              risk=risk, carrier=carrier, status=state, source=site["source"]))
     folder = out / "06_known_variants"
-    folder.mkdir()
+    folder.mkdir(exist_ok=True)
     write_xlsx(folder / "results.xlsx", COLUMNS, rows)
     (folder / "results.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
     return ('<section><h2>Known disease-associated variants</h2>'

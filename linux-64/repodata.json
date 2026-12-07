@@ -375,6 +375,33 @@
       "sha256": "5dd7a3dcb0083ad494a449b756b7124d53c06a47d5e64b49741ec765bfd21ac8",
       "md5": "3486053d821ea7f7213104ba72934d49",
       "size": 29795
+    },
+    "donor-screen-0.2.13-0.tar.bz2": {
+      "name": "donor-screen",
+      "version": "0.2.13",
+      "build": "0",
+      "build_number": 0,
+      "subdir": "linux-64",
+      "depends": [
+        "python >=3.10",
+        "bcftools",
+        "plink2",
+        "openjdk 17.*",
+        "r-base 4.5.*",
+        "r-foreach",
+        "r-doparallel",
+        "r-data.table",
+        "r-rcolorbrewer",
+        "r-iterators",
+        "gcc_linux-64",
+        "make",
+        "curl",
+        "gfortran_linux-64",
+        "plink 1.90.*"
+      ],
+      "sha256": "a46b37ddb084ab2d4775fde02e57af6e6fe1673438311e4f9baf7225861b4596",
+      "md5": "4d9353c7c6aaf96b56e22657eb8e0f10",
+      "size": 33293
     }
   },
   "removed": [],

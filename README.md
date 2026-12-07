@@ -15,13 +15,13 @@ conda activate donor-screen
 donor-screen --help
 ```
 
-Alternatively, the project Conda channel provides **0.2.12** for Linux x86-64, including the screening figures used in the example below. To install this version in a separate environment:
+Alternatively, the project Conda channel provides **0.2.13** for Linux x86-64, including the screening figures used in the example below. To install this version in a separate environment:
 
 ```bash
 conda create -n donor-screen-0210 --override-channels \
   -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
   -c conda-forge -c bioconda --strict-channel-priority --no-default-packages \
-  donor-screen=0.2.12
+  donor-screen=0.2.13
 conda activate donor-screen-0210
 donor-screen --help
 ```
@@ -94,8 +94,18 @@ An FGF23 variant associated with recessive organ mineralization in Eurasian lynx
 
 ### OMIA data citation
 
-The Eurasian lynx example uses information from [Online Mendelian Inheritance in Animals (OMIA)](https://omia.org/). Cite Nicholas, F. W., Tammen, I. & Sydney Informatics Hub, *Online Mendelian Inheritance in Animals*, https://doi.org/10.25910/2AMR-PV70. OMIA data are made available through software support from the Sydney Informatics Hub, funded by the Ronald Bruce Anstee bequest to the Sydney School of Veterinary Science for AHIDA. The current release does not automatically download or update an OMIA database; `--known-variants` requires a user-curated file.
+The Eurasian lynx example uses information from [Online Mendelian Inheritance in Animals (OMIA)](https://omia.org/). Cite Nicholas, F. W., Tammen, I. & Sydney Informatics Hub, *Online Mendelian Inheritance in Animals*, https://doi.org/10.25910/2AMR-PV70. OMIA data are made available through software support from the Sydney Informatics Hub, funded by the Ronald Bruce Anstee bequest to the Sydney School of Veterinary Science for AHIDA. Use `donor-screen update-known-db --output omia-known.json` to download the official OMIA dump and create or update a local database. Updates are user-initiated, and the source and database checksums are recorded. The official dump is approximately 190 MiB. The package does not redistribute OMIA data.
 
-### Reference-coordinate mapping
+### Known disease-variant screening
 
-`donor-screen map-known --database curated.json --species "Scientific name" --source-fasta source.fa --target-fasta target.fa --out-prefix mapped` matches 40-base flanks on both strands, requires a unique match and creates `mapped.known-variants.tsv` for `--known-variants` plus a JSON mapping report. The source FASTA must contain the database accessions, and the target FASTA must be the reference used to call the VCF. Unsupported variants, absent flanks, ambiguous hits and unsupported inheritance are not treated as usable results. One chromosome is loaded in memory at a time. Test inputs are in `test/input/mapping-*`. Database download and updating are not included in this release.
+Create or refresh the local database after installation:
+
+```bash
+donor-screen update-known-db --output omia-known.json
+```
+
+The first command downloads the official OMIA dump (approximately 190 MiB) and gene mapping. It filters for disease-associated variants and records the source SHA-256. P, LP, LP/P and not-yet-evaluated records remain distinguished. Repeat the command when you choose to update; no database is silently replaced during analysis. Cite the OMIA dataset and acknowledge its data support as described above.
+
+Add `--known-database omia-known.json --known-species "Lynx lynx" --reference-fasta reference.fa` to a standard donor-screen run. The FASTA must be the reference used for the VCF. The program retrieves source flanks from NCBI, matches both 40-base flanks on both strands and uses only unique matches. To work offline, also supply `--known-source-fasta source.fa` with the OMIA accession names. The mapping workbook, provenance, F1 genotype probabilities and bilingual report are saved in `06_known_variants/`. Missing or ambiguous mappings are not treated as absence. These results do not alter donor ranking. Only biallelic autosomal SNPs with supported inheritance are currently used in F1 predictions; other records retain their mapping status.
+
+For separate mapping run `donor-screen map-known --help`. Synthetic inputs are in `test/input/mapping-*`.
