@@ -56,6 +56,8 @@ donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-be
 
 输入经过排序和质量控制的二倍体双等位 SNP 联合 VCF，以及以制表符分隔的样本角色表。
 
+运行前，应去除在角色表所列全部样本中基因型均缺失的位点。这些位点对本次分析没有观测到的等位基因；当前版本遇到此类位点会停止运行。
+
 | 输入文件 | 内容 |
 | --- | --- |
 | `joint.vcf.gz` | 受体、候选供体及其他参考样本的基因型 |
