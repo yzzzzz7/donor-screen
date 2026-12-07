@@ -105,6 +105,8 @@ donor-screen joint.vcf.gz roles.tsv --out run1
 
 ### 已知疾病相关变异筛查
 
+**筛查范围：**该功能只能评估数据库中已有记录、能够可靠匹配到参考基因组且在 VCF 中有可判断基因型的疾病相关变异。没有匹配结果不代表个体不携带其他有害变异。
+
 安装后运行 `donor-screen update-known-db --output omia-known.json` 下载 OMIA 官方数据并建立本地库。原始压缩包约 190 MiB；以后重复该命令即可更新，分析时不会自动覆盖。
 
 在常规命令后添加 `--known-database omia-known.json --known-species "Lynx lynx" --reference-fasta reference.fa`。软件从 NCBI 获取位点两侧序列，匹配输入 VCF 使用的参考基因组，只有唯一匹配并且遗传方式受支持的双等位常染色体 SNP 用于后代预测。离线可另加 `--known-source-fasta source.fa`。匹配 Excel、数据库来源和配对结果位于 `06_known_variants/`；无法匹配不代表没有变异。结果不改变供体排序。
