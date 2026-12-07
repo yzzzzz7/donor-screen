@@ -17,7 +17,11 @@ jobs:
           CONDA_OVERRIDE_GLIBC: '2.17'
         shell: bash -el {0}
         run: |
-          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.14 conda-pack
+          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.14 r-zooroh=0.4.3 conda-pack
+          # Use the Bioconda build compiled for the selected glibc baseline.
+          rm -rf -- "$CONDA_PREFIX/share/donor-screen/r-library/RZooRoH"
+          R_LIBS="$CONDA_PREFIX/share/donor-screen/r-library" Rscript --vanilla -e 'library(RZooRoH); stopifnot(as.character(packageVersion("RZooRoH")) == "0.4.3")'
+          if readelf -d "$CONDA_PREFIX/lib/R/library/RZooRoH/libs/RZooRoH.so" | grep -q 'libmvec'; then echo 'Incompatible libmvec dependency' >&2; exit 1; fi
           donor-screen --help >/dev/null
           donor-screen update-known-db --help >/dev/null
           conda list --explicit > donor-screen-explicit.txt
