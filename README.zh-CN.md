@@ -88,3 +88,7 @@ donor-screen joint.vcf.gz roles.tsv --out run1
 
 ## 已知疾病相关变异
 使用 --known-variants variants.tsv 提供经过核实的双等位 SNP 清单，列名依次为 chrom、pos、ref、alt、effect_allele、gene、inheritance 和 source。坐标与等位基因须对应输入 VCF 的参考基因组。Excel 位于 06_known_variants/results.xlsx，网页报告支持中英文切换。位点或基因型缺失时标为未知，概率描述基因型而非疾病是否发生。
+
+### OMIA 数据引用
+
+欧亚猞猁案例使用 [OMIA 动物遗传数据库](https://omia.org/)的信息。引用：Nicholas, F. W., Tammen, I. & Sydney Informatics Hub, *Online Mendelian Inheritance in Animals*, https://doi.org/10.25910/2AMR-PV70。OMIA 数据由 Sydney Informatics Hub 提供软件支持，资金来自 Ronald Bruce Anstee 对悉尼大学兽医学院 AHIDA 的遗赠。当前版本不会自动下载或更新 OMIA 数据库，`--known-variants` 仍需提供整理好的文件。
