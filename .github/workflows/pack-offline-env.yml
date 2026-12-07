@@ -1,0 +1,32 @@
+name: Build offline donor-screen test environment
+on:
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          activate-environment: donor-offline
+          python-version: "3.11"
+          channels: conda-forge,bioconda
+          channel-priority: strict
+      - name: Install and pack the tested environment
+        shell: bash -el {0}
+        run: |
+          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.14 conda-pack
+          donor-screen --help >/dev/null
+          donor-screen update-known-db --help >/dev/null
+          conda list --explicit > donor-screen-explicit.txt
+          conda pack -p "$CONDA_PREFIX" -o donor-screen-offline.tar.gz
+          sha256sum donor-screen-offline.tar.gz > donor-screen-offline.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: donor-screen-offline-env
+          compression-level: 0
+          retention-days: 2
+          path: |
+            donor-screen-offline.tar.gz
+            donor-screen-offline.sha256
+            donor-screen-explicit.txt
