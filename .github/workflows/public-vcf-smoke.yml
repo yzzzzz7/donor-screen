@@ -25,7 +25,7 @@ jobs:
         shell: bash -el {0}
         run: |
           conda install -y -c conda-forge -c bioconda openpyxl
-          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.11
+          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.12
       - name: Run the documented synthetic example
         shell: bash -el {0}
         run: |
@@ -117,6 +117,21 @@ jobs:
           book = load_workbook(base / "observed/froh.xlsx", read_only=True)
           assert len(list(book.active.values)) == 13
           book.close()
+          PYTHON
+      - name: Verify installed known-variant reference mapping
+        shell: bash -el {0}
+        run: |
+          donor-screen map-known --database test/input/mapping-example.json --species 'Synthetic example' --source-fasta test/input/mapping-source.fa --target-fasta test/input/mapping-target.fa --out-prefix "$RUNNER_TEMP/mapping-test"
+          python - <<'PYTHON'
+          import csv, json, os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP']) / 'mapping-test'
+          rows=json.loads(p.with_suffix('.mapping.json').read_text())
+          assert len(rows)==1 and rows[0]['mapping_status']=='matched'
+          assert rows[0]['target_chrom']=='target1' and rows[0]['target_pos']==44
+          assert rows[0]['target_ref']=='A' and rows[0]['effect_allele']=='G'
+          with p.with_suffix('.known-variants.tsv').open() as f: out=list(csv.DictReader(f, delimiter='\t'))
+          assert len(out)==1 and out[0]['inheritance']=='recessive'
           PYTHON
       - uses: actions/upload-artifact@v4
         if: always()

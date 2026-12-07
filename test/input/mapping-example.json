@@ -1,0 +1,14 @@
+{
+  "records": [
+    {
+      "variant_id": "example",
+      "species": "Synthetic example",
+      "accession": "source1",
+      "position": 41,
+      "ref": "A",
+      "alt": "G",
+      "gene": "EXAMPLE",
+      "inheritance": "Autosomal recessive"
+    }
+  ]
+}

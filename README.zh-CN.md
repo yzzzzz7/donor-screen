@@ -92,3 +92,7 @@ donor-screen joint.vcf.gz roles.tsv --out run1
 ### OMIA 数据引用
 
 欧亚猞猁案例使用 [OMIA 动物遗传数据库](https://omia.org/)的信息。引用：Nicholas, F. W., Tammen, I. & Sydney Informatics Hub, *Online Mendelian Inheritance in Animals*, https://doi.org/10.25910/2AMR-PV70。OMIA 数据由 Sydney Informatics Hub 提供软件支持，资金来自 Ronald Bruce Anstee 对悉尼大学兽医学院 AHIDA 的遗赠。当前版本不会自动下载或更新 OMIA 数据库，`--known-variants` 仍需提供整理好的文件。
+
+### 参考基因组坐标匹配
+
+使用 `donor-screen map-known --database curated.json --species "Scientific name" --source-fasta source.fa --target-fasta target.fa --out-prefix mapped`，可对位点两侧各 40 bp 进行正反链匹配；只有唯一匹配且遗传方式受支持的位点进入 `mapped.known-variants.tsv`，供 `--known-variants` 使用。目标 FASTA 必须与 VCF 参考基因组一致。完整匹配状态保存在 JSON 中。本版本尚不自动下载或更新数据库。

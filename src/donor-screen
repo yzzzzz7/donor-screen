@@ -269,7 +269,11 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["froh"]:
+    if sys.argv[1:2] == ["map-known"]:
+        from map_known import main as map_known_main
+
+        map_known_main(sys.argv[2:])
+    elif sys.argv[1:2] == ["froh"]:
         from observed_roh import main as observed_roh_main
 
         observed_roh_main(sys.argv[2:])

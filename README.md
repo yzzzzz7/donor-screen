@@ -15,13 +15,13 @@ conda activate donor-screen
 donor-screen --help
 ```
 
-Alternatively, the project Conda channel provides **0.2.11** for Linux x86-64, including the screening figures used in the example below. To install this version in a separate environment:
+Alternatively, the project Conda channel provides **0.2.12** for Linux x86-64, including the screening figures used in the example below. To install this version in a separate environment:
 
 ```bash
 conda create -n donor-screen-0210 --override-channels \
   -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
   -c conda-forge -c bioconda --strict-channel-priority --no-default-packages \
-  donor-screen=0.2.11
+  donor-screen=0.2.12
 conda activate donor-screen-0210
 donor-screen --help
 ```
@@ -95,3 +95,7 @@ An FGF23 variant associated with recessive organ mineralization in Eurasian lynx
 ### OMIA data citation
 
 The Eurasian lynx example uses information from [Online Mendelian Inheritance in Animals (OMIA)](https://omia.org/). Cite Nicholas, F. W., Tammen, I. & Sydney Informatics Hub, *Online Mendelian Inheritance in Animals*, https://doi.org/10.25910/2AMR-PV70. OMIA data are made available through software support from the Sydney Informatics Hub, funded by the Ronald Bruce Anstee bequest to the Sydney School of Veterinary Science for AHIDA. The current release does not automatically download or update an OMIA database; `--known-variants` requires a user-curated file.
+
+### Reference-coordinate mapping
+
+`donor-screen map-known --database curated.json --species "Scientific name" --source-fasta source.fa --target-fasta target.fa --out-prefix mapped` matches 40-base flanks on both strands, requires a unique match and creates `mapped.known-variants.tsv` for `--known-variants` plus a JSON mapping report. The source FASTA must contain the database accessions, and the target FASTA must be the reference used to call the VCF. Unsupported variants, absent flanks, ambiguous hits and unsupported inheritance are not treated as usable results. One chromosome is loaded in memory at a time. Test inputs are in `test/input/mapping-*`. Database download and updating are not included in this release.
