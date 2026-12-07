@@ -56,6 +56,8 @@ The fixture uses artificial genotypes and CDS labels. The complete pairwise work
 
 Use a sorted, quality-filtered joint VCF of diploid biallelic SNPs and a tab-separated role sheet.
 
+Before running, remove sites whose genotypes are missing in every sample included in the role sheet. Such sites contain no observed alleles for this analysis and the current version stops if they remain.
+
 | Input | What to provide |
 | --- | --- |
 | `joint.vcf.gz` | Genotypes for recipients, donor candidates and any additional reference samples |
