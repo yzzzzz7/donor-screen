@@ -1,8 +1,6 @@
 name: Build offline donor-screen test environment
 on:
   workflow_dispatch:
-env:
-  CONDA_OVERRIDE_GLIBC: '2.17'
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -15,6 +13,8 @@ jobs:
           channels: conda-forge,bioconda
           channel-priority: strict
       - name: Install and pack the tested environment
+        env:
+          CONDA_OVERRIDE_GLIBC: '2.17'
         shell: bash -el {0}
         run: |
           conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.14 conda-pack
