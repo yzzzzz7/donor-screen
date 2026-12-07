@@ -2,6 +2,25 @@
 import re
 
 ZH = {
+    'Known disease-associated variants': '已知疾病相关变异',
+    'Probabilities describe the specified genotype under Mendelian inheritance, not the probability of clinical disease. Missing sites or genotypes remain unknown. The known-variant report does not alter donor rankings.': '概率表示按孟德尔遗传计算的后代基因型概率，疾病是否发生还取决于外显率等因素。位点或基因型缺失时结果为未知。该报告不改变供体排序。',
+    'Variant': '变异',
+    'Gene': '基因',
+    'Inheritance': '遗传方式',
+    'Recipient genotype': '受体基因型',
+    'Donor genotype': '供体基因型',
+    'Expected F1 affected-genotype probability': 'F1 疾病相关基因型概率',
+    'Expected F1 one-copy probability': 'F1 携带一份的概率',
+    'Status': '状态',
+    'Evidence source': '证据来源',
+    'dominant': '显性',
+    'recessive': '隐性',
+    'matched': '已匹配',
+    'missing genotype': '基因型缺失',
+    'site absent from VCF': 'VCF 中无该位点',
+    'allele mismatch': '等位基因不匹配',
+    'no GT': '缺少 GT',
+
     'Selected plan profile': '入选供体及方案预测',
     'Expected F1 SNP heterozygosity': '预计 F1 SNP 杂合率',
     'Planned matings': '计划配对',

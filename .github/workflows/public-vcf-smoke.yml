@@ -25,11 +25,11 @@ jobs:
         shell: bash -el {0}
         run: |
           conda install -y -c conda-forge -c bioconda openpyxl
-          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.10
+          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.11
       - name: Run the documented synthetic example
         shell: bash -el {0}
         run: |
-          donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-two-donors
+          donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --known-variants test/input/synthetic-known-variants.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-two-donors
           python - <<'PYTHON'
           import csv
           import json
@@ -81,6 +81,11 @@ jobs:
           assert counts and set(counts.values()) == {50}
           html = (root / "report.html").read_text()
           assert 'id="chinese" lang="zh-CN" hidden' in html
+          disease = json.loads((root / "06_known_variants/results.json").read_text())
+          assert len(disease) == 18 and all(row["status"] == "matched" for row in disease)
+          assert all(row["risk"] in (0, 0.25, 0.5, 1) for row in disease)
+          assert "已知疾病相关变异" in html
+          assert (root / "06_known_variants/results.xlsx").exists()
           from xml.etree import ElementTree as ET
           profile = ET.parse(root / "01_selection/selected-plan-k2.svg").getroot()
           assert set(selected["donors"]) <= {node.text for node in profile.iter()}

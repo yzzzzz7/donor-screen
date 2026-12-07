@@ -84,3 +84,7 @@ donor-screen joint.vcf.gz roles.tsv --out run1
 ### 筛选结果图解读
 
 对于每个存在可行解且供体数不为零的方案，`01_selection/selected-plan-k*.svg` 展示入选供体、计划后代中预计新增的不同稀有等位基因数（去重计数）、平均 F1 SNP 杂合率、近期 HBD、R 和可选的 FROH 估计。`02_pairings/planned-matings-k*.svg` 展示各供体与受体的配对关系及计划繁育的 F1 数。`03_combinations/eligible-combinations.svg` 展示通过约束条件的候选组合数。HTML 报告嵌入这些图件，Excel 表格保留高杂合率参考方案及所有逐对估计结果。
+
+
+## 已知疾病相关变异
+使用 --known-variants variants.tsv 提供经过核实的双等位 SNP 清单，列名依次为 chrom、pos、ref、alt、effect_allele、gene、inheritance 和 source。坐标与等位基因须对应输入 VCF 的参考基因组。Excel 位于 06_known_variants/results.xlsx，网页报告支持中英文切换。位点或基因型缺失时标为未知，概率描述基因型而非疾病是否发生。

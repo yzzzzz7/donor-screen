@@ -15,13 +15,13 @@ conda activate donor-screen
 donor-screen --help
 ```
 
-Alternatively, the project Conda channel provides **0.2.10** for Linux x86-64, including the screening figures used in the example below. To install this version in a separate environment:
+Alternatively, the project Conda channel provides **0.2.11** for Linux x86-64, including the screening figures used in the example below. To install this version in a separate environment:
 
 ```bash
 conda create -n donor-screen-0210 --override-channels \
   -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
   -c conda-forge -c bioconda --strict-channel-priority --no-default-packages \
-  donor-screen=0.2.10
+  donor-screen=0.2.11
 conda activate donor-screen-0210
 donor-screen --help
 ```
@@ -84,3 +84,10 @@ For FROH measured from sequenced individuals, use `donor-screen froh --help`.
 ### Reading the screening figures
 
 For each feasible nonzero donor budget, `01_selection/selected-plan-k*.svg` identifies the selected donors and reports expected distinct new rare alleles across the planned offspring, mean F1 SNP heterozygosity, recent HBD, R and optional FROH estimates. `02_pairings/planned-matings-k*.svg` links each donor to the assigned recipient and gives the number of planned F1. `03_combinations/eligible-combinations.svg` shows how many evaluated combinations passed the constraints. The HTML report embeds the figures. The Excel tables retain the high-heterozygosity reference and all pairwise estimates.
+
+
+## Known disease-associated variants
+
+Use the optional --known-variants variants.tsv argument to supply a curated biallelic SNP table with columns chrom, pos, ref, alt, effect_allele, gene, inheritance (dominant or recessive), and source. The coordinates and alleles must match the VCF reference assembly. The program reports observed parental genotypes and Mendelian F1 genotype probabilities for each recipient–donor pair in 06_known_variants/results.xlsx and the bilingual HTML report. Missing sites, missing genotypes and allele mismatches remain unknown. These probabilities describe genotypes; disease occurrence also depends on variant evidence and penetrance. These results do not alter the ranking.
+
+An FGF23 variant associated with recessive organ mineralization in Eurasian lynx was heterozygous in two of 17 project samples, with one sample missing. Two heterozygous carriers have a 25% probability of an F1 inheriting two copies. The variant and reference assembly must be curated from the original study before applying the example to another dataset. See [Niehaus et al.](https://doi.org/10.1038/s41559-026-03204-0) and [OMIA](https://omia.org/OMIA003104/13125/).
