@@ -18,11 +18,11 @@ donor-screen --help
 Alternatively, the project Conda channel provides **0.2.14** for Linux x86-64, including the screening figures used in the example below. To install this version in a separate environment:
 
 ```bash
-conda create -n donor-screen-0210 --override-channels \
+conda create -n donor-screen-0214 --override-channels \
   -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
   -c conda-forge -c bioconda --strict-channel-priority --no-default-packages \
   donor-screen=0.2.14
-conda activate donor-screen-0210
+conda activate donor-screen-0214
 donor-screen --help
 ```
 
@@ -30,7 +30,7 @@ Installation fetches PLINK, bcftools, Java and R dependencies, along with the re
 
 ## Copy-and-run synthetic example
 
-After installing donor-screen 0.2.11, run this command from the repository root. It uses one synthetic VCF and plans **2 donors and 3 F1 slots**, with **50 simulated F1 per pair** for FROH.
+After installing donor-screen 0.2.14, run this command from the repository root. It uses one synthetic VCF and plans **2 donors and 3 F1 slots**, with **50 simulated F1 per pair** for FROH.
 
 ```bash
 donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --known-variants test/input/synthetic-known-variants.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-two-donors

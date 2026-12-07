@@ -15,14 +15,14 @@ conda activate donor-screen
 donor-screen --help
 ```
 
-项目自建 Conda 渠道还提供 Linux x86-64 平台的 **0.2.10** 版本，包含下方示例中的筛选结果图。若需要从该渠道安装此版本，请创建另一个独立环境：
+项目自建 Conda 渠道还提供 Linux x86-64 平台的 **0.2.14** 版本，包含下方示例中的筛选结果图。若需要从该渠道安装此版本，请创建另一个独立环境：
 
 ```bash
-conda create -n donor-screen-0210 --override-channels \
+conda create -n donor-screen-0214 --override-channels \
   -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
   -c conda-forge -c bioconda --strict-channel-priority --no-default-packages \
-  donor-screen=0.2.10
-conda activate donor-screen-0210
+  donor-screen=0.2.14
+conda activate donor-screen-0214
 donor-screen --help
 ```
 
@@ -30,7 +30,7 @@ donor-screen --help
 
 ## 可直接运行的模拟数据示例
 
-安装 donor-screen 0.2.10 后，在仓库根目录运行以下命令。示例使用模拟 VCF，计划引入 **2 个供体、繁育 3 个 F1 后代**，并针对每个亲本配对模拟 **50 个 F1 后代**以估计 FROH。
+安装 donor-screen 0.2.14 后，在仓库根目录运行以下命令。示例使用模拟 VCF，计划引入 **2 个供体、繁育 3 个 F1 后代**，并针对每个亲本配对模拟 **50 个 F1 后代**以估计 FROH。
 
 ```bash
 donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-two-donors
