@@ -250,12 +250,17 @@ def run(args):
             mapping_args += ["--source-fasta", str(args.known_source_fasta)]
         map_known_main(mapping_args)
         mapping = json.loads((folder / "mapped.mapping.json").read_text(encoding="utf-8"))
+        for entry in mapping:
+            references = entry.get("references") or []
+            entry["publication_doi"] = "; ".join(str(ref["doi"]) for ref in references if ref.get("doi"))
+            entry["pubmed_id"] = "; ".join(str(ref["pubmed_id"]) for ref in references if ref.get("pubmed_id"))
         mapping_columns = {"variant_id":"OMIA variant ID", "species":"Species", "gene":"Gene",
                            "phenotype":"Phenotype", "classification":"Pathogenicity classification",
                            "inheritance":"Inheritance", "hgvs":"Source variant", "mapping_status":"Mapping status",
                            "candidate_count":"Candidate locations", "target_chrom":"Target chromosome",
                            "target_pos":"Target position", "target_ref":"Target REF", "target_alt":"Target ALT",
-                           "effect_allele":"Effect allele", "strand":"Mapping strand"}
+                           "effect_allele":"Effect allele", "strand":"Mapping strand",
+                           "publication_doi":"Publication DOI", "pubmed_id":"PubMed ID"}
         write_xlsx(folder / "mapping.xlsx", mapping_columns, mapping)
         candidate = folder / "mapped.known-variants.tsv"
         with candidate.open(encoding="utf-8", newline="") as handle:

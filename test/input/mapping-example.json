@@ -8,7 +8,13 @@
       "ref": "A",
       "alt": "G",
       "gene": "EXAMPLE",
-      "inheritance": "Autosomal recessive"
+      "inheritance": "Autosomal recessive",
+      "references": [
+        {
+          "doi": "10.1234/example",
+          "pubmed_id": "123"
+        }
+      ]
     }
   ]
 }

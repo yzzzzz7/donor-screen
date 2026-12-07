@@ -2,6 +2,8 @@
 import re
 
 ZH = {
+    "Download known-variant mapping workbook": "下载已知变异坐标匹配表",
+    "No variant could be used for F1 prediction; see the mapping workbook. This does not establish that samples are free of disease-associated variants.": "没有位点能够用于后代预测，请查看坐标匹配表；这并不代表样本不携带疾病相关变异。",
     'Known disease-associated variants': '已知疾病相关变异',
     'Probabilities describe the specified genotype under Mendelian inheritance, not the probability of clinical disease. Missing sites or genotypes remain unknown. The known-variant report does not alter donor rankings.': '概率表示按孟德尔遗传计算的后代基因型概率，疾病是否发生还取决于外显率等因素。位点或基因型缺失时结果为未知。该报告不改变供体排序。',
     'Variant': '变异',

@@ -15,13 +15,13 @@ conda activate donor-screen
 donor-screen --help
 ```
 
-Alternatively, the project Conda channel provides **0.2.13** for Linux x86-64, including the screening figures used in the example below. To install this version in a separate environment:
+Alternatively, the project Conda channel provides **0.2.14** for Linux x86-64, including the screening figures used in the example below. To install this version in a separate environment:
 
 ```bash
 conda create -n donor-screen-0210 --override-channels \
   -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
   -c conda-forge -c bioconda --strict-channel-priority --no-default-packages \
-  donor-screen=0.2.13
+  donor-screen=0.2.14
 conda activate donor-screen-0210
 donor-screen --help
 ```

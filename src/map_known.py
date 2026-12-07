@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Conservative mapping of curated OMIA biallelic SNPs using exact flanks.
 
-Inputs: local curated JSON; source FASTA with accession identifiers; target FASTA
-used for the VCF. Only an exact, unique match of both 40-bp flanks is accepted.
+Inputs: local curated JSON and target FASTA used for the VCF. Source flanks
+are retrieved from NCBI unless a source FASTA is supplied. Both 40-bp flanks
+must match exactly at a unique target position.
 """
 import argparse,csv,json,os,sys,time,urllib.parse,urllib.request
 from collections import defaultdict
