@@ -108,6 +108,8 @@ The Eurasian lynx example uses information from [Online Mendelian Inheritance in
 
 ### Known disease-variant screening
 
+**Scope:** This screen can only assess disease-associated variants recorded in the database that can be reliably matched to the reference genome and called in the VCF. No match does not mean that an individual carries no harmful variants.
+
 Create or refresh the local database after installation:
 
 ```bash
