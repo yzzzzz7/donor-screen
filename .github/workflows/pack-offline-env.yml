@@ -19,7 +19,7 @@ jobs:
           donor-screen --help >/dev/null
           donor-screen update-known-db --help >/dev/null
           conda list --explicit > donor-screen-explicit.txt
-          conda pack -p "$CONDA_PREFIX" -o donor-screen-offline.tar.gz
+          conda-pack -p "$CONDA_PREFIX" -o donor-screen-offline.tar.gz
           sha256sum donor-screen-offline.tar.gz > donor-screen-offline.sha256
       - uses: actions/upload-artifact@v4
         with:
