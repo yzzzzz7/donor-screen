@@ -6,7 +6,7 @@ Screen donor–recipient pairings for genetic rescue from a joint SNP VCF. The s
 
 ## Install on Linux
 
-Install from [Bioconda](https://anaconda.org/bioconda/donor-screen) in a dedicated Conda environment (recommended). The first official release is **0.2.9**. Creating a separate environment avoids changing packages in `base` or other research environments.
+The [Bioconda](https://anaconda.org/bioconda/donor-screen) channel provides the official package. Its first release is **0.2.9**; use the project channel below for version **0.2.14** and known disease-variant screening. Creating a separate environment avoids changing packages in `base` or other research environments.
 
 ```bash
 conda create -n donor-screen --override-channels -c conda-forge -c bioconda \
@@ -27,6 +27,16 @@ donor-screen --help
 ```
 
 Installation fetches PLINK, bcftools, Java and R dependencies, along with the required Beagle and RZooRoH versions. KING is provided by PLINK 2. The [Bioconda recipe](https://github.com/bioconda/bioconda-recipes/pull/72231) is maintained in bioconda-recipes. See the [Linux installation test](https://github.com/yzzzzz7/donor-screen/actions/runs/45926268146).
+
+## Update the known-variant database
+
+After installing **0.2.14** from the project channel, create the local OMIA database with:
+
+```bash
+donor-screen update-known-db --output omia-known.json
+```
+
+**Reminder:** repeat this command about once a month, or before a new analysis, to download the latest OMIA data. Updates are **manual**, not automatic; the source download is approximately 190 MiB. Reuse the same output path to update it. Each analysis records the database checksum for traceability.
 
 ## Copy-and-run synthetic example
 
