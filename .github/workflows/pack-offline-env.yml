@@ -1,6 +1,8 @@
 name: Build offline donor-screen test environment
 on:
   workflow_dispatch:
+env:
+  CONDA_OVERRIDE_GLIBC: '2.17'
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -19,14 +21,14 @@ jobs:
           donor-screen --help >/dev/null
           donor-screen update-known-db --help >/dev/null
           conda list --explicit > donor-screen-explicit.txt
-          conda-pack -p "$CONDA_PREFIX" -o donor-screen-offline.tar.gz
-          sha256sum donor-screen-offline.tar.gz > donor-screen-offline.sha256
+          conda-pack -p "$CONDA_PREFIX" -o donor-screen-compat.tar.gz
+          sha256sum donor-screen-compat.tar.gz > donor-screen-compat.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: donor-screen-offline-env
+          name: donor-screen-offline-compat-env
           compression-level: 0
           retention-days: 2
           path: |
-            donor-screen-offline.tar.gz
-            donor-screen-offline.sha256
+            donor-screen-compat.tar.gz
+            donor-screen-compat.sha256
             donor-screen-explicit.txt
