@@ -52,6 +52,31 @@ Across the 18 pairs, expected F1 SNP heterozygosity ranges from **14.7% to 23.4%
 
 The fixture uses artificial genotypes and CDS labels. The complete pairwise workbook preserves all 18 pairs, with KING in the first column and both FROH columns filled.
 
+## Real-data example: Eurasian lynx
+
+We applied donor-screen 0.2.14 to a Eurasian lynx population to demonstrate donor selection and known-variant screening. Sample roles were assigned for workflow validation.
+
+| Data and computing | Details |
+| --- | --- |
+| Individuals | 17: 6 recipients, 4 candidate donors, 7 reference samples |
+| Reference genome | 18 autosomes, approximately 2.315 Gb |
+| Joint VCF | 2,816,436 biallelic SNPs |
+| Screening | 24 recipient–donor pairs; six two-donor combinations; three planned F1 |
+| FROH simulation | 100 F1 per recipient–donor pair |
+| Resources | Linux; 8 allocated CPU cores; 128 GiB requested memory |
+| Runtime | 3 h 11 min 14 s total; 3 h 9 min 26 s for donor-screen |
+| Peak memory and CPU time | 67.9 GiB; 13 h 23 min 13 s aggregate CPU time |
+
+| Predicted outcome | Selected donors | High-heterozygosity reference |
+| --- | ---: | ---: |
+| Expected distinct new rare alleles across three F1 | 1,915.75 | 1,291.75 |
+| Mean F1 SNP heterozygosity | 28.43% | 28.37% |
+| Mean recent HBD (proportion) | 0.00000171 | 0.00000172 |
+| Mean total FROH (≥100 kb) | 49.47% | 49.11% |
+| Mean long FROH (>1 Mb) | 29.96% | 29.32% |
+
+The FGF23 screen identified one pair of heterozygous carriers with a predicted 25% probability of an F1 inheriting two variant copies. Four pairwise results had a missing parental genotype. This probability describes the offspring genotype. See [Niehaus et al.](https://doi.org/10.1038/s41559-026-03204-0) and [OMIA](https://omia.org/OMIA003104/13125/). The coding-site R value was identical for all pairs in this dataset; its input provenance is under review, so it is not used for this comparison.
+
 ## Run on your data
 
 Use a sorted, quality-filtered joint VCF of diploid biallelic SNPs and a tab-separated role sheet.
