@@ -54,6 +54,8 @@ The fixture uses artificial genotypes and CDS labels. The complete pairwise work
 
 ## Real-data example: Eurasian lynx
 
+[Detailed methods, parameters and timings](test/eurasian-lynx.md)
+
 We applied donor-screen 0.2.14 to a Eurasian lynx population to demonstrate donor selection and known-variant screening. Sample roles were assigned for workflow validation.
 
 | Data and computing | Details |
