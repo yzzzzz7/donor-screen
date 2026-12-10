@@ -54,6 +54,8 @@ donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-be
 
 ## 真实数据示例：欧亚猞猁
 
+[查看详细方法、参数与耗时](test/eurasian-lynx.md#中文)
+
 我们使用欧亚猞猁某种群的全基因组数据，展示 donor-screen 0.2.14 的供体筛选和已知变异筛查。样本角色为验证软件流程而临时指定。
 
 | 数据与计算 | 内容 |
