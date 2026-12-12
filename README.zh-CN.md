@@ -29,7 +29,7 @@ donor-screen --version
 
 已安装旧版的用户可运行 `conda update donor-screen`。仅使用 [Bioconda](https://anaconda.org/bioconda/donor-screen) 时，可安装的版本取决于官方发布进度（[更新申请](https://github.com/bioconda/bioconda-recipes/pull/72701)）。
 
-安装时会自动获取 PLINK、bcftools、Java 和 R 等依赖，以及所需版本的 Beagle 和 RZooRoH。KING 亲缘关系由 PLINK 2 计算。[Bioconda 配方](https://github.com/bioconda/bioconda-recipes/pull/72231) 在 bioconda-recipes 中维护。参见 [Linux 安装测试](https://github.com/yzzzzz7/donor-screen/actions/runs/45926268146)。
+安装时会自动获取 PLINK、bcftools、Java 和 R 等依赖，以及所需版本的 Beagle 和 RZooRoH。KING 亲缘关系由 PLINK 2 计算。[Bioconda 配方](https://github.com/bioconda/bioconda-recipes/pull/72231) 在 bioconda-recipes 中维护。参见 [Linux 安装测试](https://github.com/yzzzzz7/donor-screen/actions/runs/48923572696)。
 
 ## 更新已知变异数据库
 

@@ -29,7 +29,7 @@ donor-screen --version
 
 For an existing installation use `conda update donor-screen`. If you use only [Bioconda](https://anaconda.org/bioconda/donor-screen) and conda-forge, availability depends on the [Bioconda update](https://github.com/bioconda/bioconda-recipes/pull/72701).
 
-Installation fetches PLINK, bcftools, Java and R dependencies, along with the required Beagle and RZooRoH versions. KING is provided by PLINK 2. The [Bioconda recipe](https://github.com/bioconda/bioconda-recipes/pull/72231) is maintained in bioconda-recipes. See the [Linux installation test](https://github.com/yzzzzz7/donor-screen/actions/runs/45926268146).
+Installation fetches PLINK, bcftools, Java and R dependencies, along with the required Beagle and RZooRoH versions. KING is provided by PLINK 2. The [Bioconda recipe](https://github.com/bioconda/bioconda-recipes/pull/72231) is maintained in bioconda-recipes. See the [Linux installation test](https://github.com/yzzzzz7/donor-screen/actions/runs/48923572696).
 
 ## Update the known-variant database
 

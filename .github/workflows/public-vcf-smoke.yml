@@ -25,7 +25,11 @@ jobs:
         shell: bash -el {0}
         run: |
           conda install -y -c conda-forge -c bioconda openpyxl
-          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen
+          conda config --env --add channels bioconda
+          conda config --env --add channels conda-forge
+          conda config --env --add channels https://raw.githubusercontent.com/yzzzzz7/donor-screen/main
+          export CONDA_ALWAYS_YES=true
+          conda install donor-screen
           donor-screen --version | grep -Fx "donor-screen 0.2.15"
       - name: Run the documented synthetic example
         shell: bash -el {0}
