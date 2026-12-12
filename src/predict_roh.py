@@ -102,7 +102,7 @@ def simulate_batch(genotypes, names, pairs, count, bed, chr_set, out, seed):
             for i, pair in enumerate(pairs)}
 
 
-def predict(data, genotypes, names, bed, chr_set, out, count, seed, *, extra_genotypes=None):
+def predict(data, genotypes, names, bed, chr_set, out, count, seed, *, extra_genotypes=None, rerank=None):
     plans = list(plans_for(data["results"]))
     pairs = sorted({pair_key(pair) for plan in plans for pair in plan["pairs"]})
     out.mkdir()
@@ -122,25 +122,30 @@ def predict(data, genotypes, names, bed, chr_set, out, count, seed, *, extra_gen
         for pair, rows in lookup.items():
             for i, row in enumerate(rows, 1):
                 writer.writerow((*pair, i, *row))
+    if rerank is not None:
+        rerank(lookup)
+        plans = list(plans_for(data["results"]))
     summary = []
     for plan in plans:
         matings = [lookup[pair_key(pair)] for pair in plan["pairs"]]
         totals, longs = zip(*(tuple(map(mean, zip(*replicate))) for replicate in zip(*matings)))
         low, high = (quantiles(values, n=40, method="inclusive") for values in (totals, longs))
-        summary.append(dict(plan, total=mean(totals), long=mean(longs),
+        plan.update(total=mean(totals), long=mean(longs))
+        summary.append(dict(plan,
                             total_low=low[0], total_high=low[-1],
                             long_low=high[0], long_high=high[-1]))
     write_xlsx(out / "results.xlsx", COLUMNS, summary)
     return summary
 
 
-def report_section(rows, replicates, seed):
+def report_section(rows, replicates, seed, *, balanced=False):
+    role = "Long FROH entered balanced selection." if balanced else "FROH did not enter the ranking."
     return (
         '<section><h2>Predicted offspring FROH</h2>'
         f'<p>{replicates} simulated offspring per pair, seed {seed}. Parental haplotypes '
         'were recombined at a constant 1 cM/Mb and scored using the same PLINK ROH '
         'settings as observed samples. The 2.5th and 97.5th percentiles describe variation '
-        'among simulated plans. FROH did not enter the ranking.</p>'
+        f'among simulated plans. {role}</p>'
         '<p><a href="04_predicted_froh/results.xlsx">Excel</a> · '
         '<a href="04_predicted_froh/simulated-f1-froh.tsv">Simulated F1 results</a></p>'
         + html_table(COLUMNS, rows) + '</section>'

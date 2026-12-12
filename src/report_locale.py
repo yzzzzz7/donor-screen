@@ -74,6 +74,16 @@ ZH = {
 }
 
 
+ZH.update({
+    "Balanced selection keeps the kinship and recent HBD limits. It favors more distinct new rare alleles, higher F1 heterozygosity, lower R and lower long FROH. Among Pareto plans it minimizes the largest equally weighted gap from the best value for each metric. Smaller gaps are better.":
+        "综合平衡筛选沿用亲缘和近期 HBD 限制。筛选目标为增加后代新增稀有等位基因种数、提高 F1 杂合率、降低 R 和长片段纯合覆盖率。在帕累托前沿上，四项指标等权，选择与各项最佳值的最大标准化差距最小的方案。得分越低越好。",
+    "Maximum normalized gap": "最大标准化差距",
+    "Pareto arrangements": "帕累托前沿方案数",
+    "Equally optimal arrangements": "并列最优方案数",
+    "Download Pareto plans and metric gaps": "下载帕累托前沿配对和各指标差距",
+})
+
+
 def translate(match):
     raw = match.group(1)
     text = " ".join(raw.split())
@@ -88,7 +98,7 @@ def translate(match):
     if (m := re.match(r"(\d+) simulated offspring per pair, seed (\d+)\.", text)):
         return (f">每对亲本模拟 {m[1]} 个后代，随机种子为 {m[2]}。按恒定 1 cM/Mb 重组，"
                 "沿用实测样本的 PLINK ROH 参数。第 2.5 和第 97.5 百分位描述模拟方案之间的波动。"
-                "FROH 用于比较方案。<")
+                + ("长片段 FROH 参与综合平衡筛选。<" if "balanced selection" in text else "FROH 用于比较方案。<"))
     return match.group(0)
 
 

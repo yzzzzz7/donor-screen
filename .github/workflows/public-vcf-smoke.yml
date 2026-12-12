@@ -25,7 +25,8 @@ jobs:
         shell: bash -el {0}
         run: |
           conda install -y -c conda-forge -c bioconda openpyxl
-          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen=0.2.14
+          conda install -y -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main -c conda-forge -c bioconda donor-screen
+          donor-screen --version | grep -Fx "donor-screen 0.2.15"
       - name: Run the documented synthetic example
         shell: bash -el {0}
         run: |
@@ -94,6 +95,15 @@ jobs:
           assert "计划配对" in html and "Feasible donor combinations" in html
           assert not (root / "01_selection/rare-alleles.svg").exists()
           PYTHON
+      - name: Compare balanced selection against the same default simulations
+        shell: bash -el {0}
+        run: |
+          donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --balanced --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-balanced
+          python test/test_balanced.py demo-two-donors demo-balanced
+          if donor-screen x y --out invalid --balanced 2>error.log; then exit 1; fi
+          grep -F -- '--balanced requires' error.log
+          if donor-screen x y --out invalid --balanced --cds-sites x --froh-bed y --r-policy baseline 2>error.log; then exit 1; fi
+          grep -F -- 'separate --r-policy limit' error.log
       - name: Check the basic screen and observed ROH with the same VCF
         shell: bash -el {0}
         run: |

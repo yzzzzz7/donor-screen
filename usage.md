@@ -12,6 +12,7 @@ Use a quality-filtered, sorted, diploid, biallelic SNP VCF. The tab-delimited sa
 
 | Option | Meaning |
 | --- | --- |
+| --balanced | Use four objectives after the usual kinship and recent HBD checks. Requires --froh-bed and either CDS input. |
 | -r, --froh-replicates | Simulated F1 offspring per parental pair for FROH, default 100. Supply --froh-bed to enable prediction. |
 | -t, --threads | Threads for PLINK 2 KING and Beagle phasing, default 4. FROH batches run sequentially. |
 | -k, --donors | Evaluate exactly this many donors (1–3) and the no-introduction control. |
@@ -28,7 +29,17 @@ Supply a curated TSV or TSV.GZ with `chrom`, `pos`, `ref`, `alt`, and `missense`
 
 Use `--froh-bed` with whole-autosome BED rows (chromosome, zero, length) to predict F1 FROH for every recipient–donor pair and for the pairings used by the comparison plans. Defaults are 100 simulated F1 per pair, seed 50483, and 1 cM/Mb. PLINK 1.9 identifies total ROH at least 100 kb and long ROH over 1 Mb. Use `--froh-replicates`, `--froh-seed` and `--froh-chr-set` to specify these run settings. For observed FROH, run `donor-screen froh --help`.
 
-Open `report.html` locally and use the **中文 / English** button to switch languages. The result tables and Excel workbooks are in English. The pairwise workbook at `05_pairwise/results.xlsx` includes one row per recipient and candidate donor. Its heterozygosity and rare-allele columns describe **one F1**, with rare-allele gain measured against the recipient population. At plan level, an allele counts once across all proposed F1. Pairwise R requires CDS input. When FROH prediction is enabled, both FROH columns are filled for every recipient–donor pair, including disallowed pairs. Screening criteria are unchanged.
+Open `report.html` locally and use the **中文 / English** button to switch languages. The result tables and Excel workbooks are in English. The pairwise workbook at `05_pairwise/results.xlsx` includes one row per recipient and candidate donor. Its heterozygosity and rare-allele columns describe **one F1**, with rare-allele gain measured against the recipient population. At plan level, an allele counts once across all proposed F1. Pairwise R requires CDS input. When FROH prediction is enabled, both FROH columns are filled for every recipient–donor pair, including disallowed pairs. Only eligible pairings enter selection.
+
+## Choosing a plan
+
+By default, each donor count uses at most one donor per kinship cluster and excludes parental KING coefficients above 0.177. The maximum mean recent HBD is the minimum achieved by the eligible high-heterozygosity reference group. The default maximizes expected distinct new rare alleles, resolving ties by lower mean recent HBD and then sample identifiers. Supplying CDS or FROH inputs alone keeps that ranking. Existing explicit R limits are available separately.
+
+With `--balanced`, keep the same eligibility rules. Compare **all** eligible mating arrangements separately for each donor count, including different recipient assignments and allocations of F1 slots. Retain a plan if no other plan is at least as good on every objective and strictly better on one. This set is the Pareto front. Maximize expected distinct new rare alleles across offspring and mean F1 SNP heterozygosity. Minimize mean R and mean long FROH (>1 Mb). Each F1 slot contributes equally to each mean. Total FROH is descriptive. R can rise above either control. The separate R limits `--r-policy baseline` and `--r-policy reference` are incompatible with this mode.
+
+For each objective, divide the absolute distance from the front's best value by the range on that front. A constant objective has zero gap. The score is the largest of the four gaps, with equal weights. Smaller is better. All minimum-score arrangements are flagged in `03_combinations/pareto.xlsx`. For tied optima the ordinary outputs display one representative using the default ordering. The combinations workbook gives each group's best frontier arrangement and leaves objective columns empty for groups off the front. Scores are relative to the front for a specific donor count and dataset.
+
+The default plan and control pairings set the initial simulation batch in both modes. Remaining pairs are sorted by sample identifiers in batches of six, incrementing the seed once per batch. With identical inputs, quotas and simulation settings, toggling `--balanced` reuses the same simulation scheme. Full enumeration can increase runtime and memory use. The results JSON records all frontier arrangements, scores and individual gaps.
 
 Each pairwise row includes the original signed KING kinship coefficient for the two parents. The run root also contains the complete native PLINK 2 `king.kin0` table. KING is included in PLINK 2; no separate KING installation is needed.
 

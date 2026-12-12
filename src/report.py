@@ -259,17 +259,41 @@ def write_report(out, *, extra_section=""):
         )
         groups = [(folder, title, {**columns, **additions}, rows)
                   for (folder, title, columns, rows), additions in zip(groups, extra)]
+    balanced = "frontier" in data
+    if balanced:
+        metrics = {"long": "Mean long FROH (>1 Mb)", "score": "Maximum normalized gap"}
+        extra = [
+            {**metrics, "eligible_plans": "Eligible arrangements", "front_size": "Pareto arrangements",
+             "optimal_count": "Equally optimal arrangements"},
+            {},
+            {"on_front": "On Pareto front", **metrics},
+        ]
+        omit = {"runner_gap", "runner_up", "r_cap", "pass3"}
+        groups = [(folder, title, {k: v for k, v in (columns | add).items() if k not in omit}, rows)
+                  for (folder, title, columns, rows), add in zip(groups, extra)]
     for folder, _, columns, rows in groups:
         (out / folder).mkdir()
         write_xlsx(out / folder / "results.xlsx", columns, rows)
 
+    if balanced:
+        columns = {"k": "Donor count", "donors": "Donors", "line": "Pairings (donor to recipient)",
+                   "rare": "Expected new rare alleles", "het": "Predicted offspring heterozygosity",
+                   "hbd": "Predicted recent HBD", "r": "Predicted R", **metrics,
+                   "gap_rare": "Rare gain gap", "gap_het": "Heterozygosity gap", "gap_r": "R gap",
+                   "gap_long": "Long FROH gap", "optimal": "Minimum score", "selected": "Displayed plan"}
+        rows = []
+        for plan in data["frontier"]:
+            row = {**plan, "line": ", ".join(f"{d} to {r}" for d, r in plan["line"])}
+            row.update({"gap_" + key: value for key, value in plan["gaps"].items()})
+            rows.append(row)
+        write_xlsx(out / "03_combinations" / "pareto.xlsx", columns, rows)
     graphics = write_screening_figures(out, data)
 
     sections = []
     for folder, title, columns, rows in groups:
         if folder == "01_selection":
             keys = ("k", "donors", "rare", "het", "hbd", "reference_donors", "gain_over_reference")
-            keys += tuple(key for key in ("r", "reference_r", "r_cap") if key in columns)
+            keys += tuple(key for key in ("r", "reference_r", "r_cap", "long", "score", "front_size", "optimal_count") if key in columns)
             table = html_table({key: columns[key] for key in keys}, rows)
         elif folder == "02_pairings":
             table = html_table(columns, rows)
@@ -278,7 +302,10 @@ def write_report(out, *, extra_section=""):
         sections.append(f'<section><h2>{title}</h2><p><a href="{folder}/results.xlsx">Download Excel</a></p>'
                         f'{"".join(graphics[folder])}{table}</section>')
     method = ""
-    if "missense_policy" in cohort:
+    if balanced:
+        method = ('<p>Balanced selection keeps the kinship and recent HBD limits. It favors more distinct new rare alleles, higher F1 heterozygosity, lower R and lower long FROH. Among Pareto plans it minimizes the largest equally weighted gap from the best value for each metric. Smaller gaps are better.</p>'
+                  '<p><a href="03_combinations/pareto.xlsx">Download Pareto plans and metric gaps</a></p>')
+    elif "missense_policy" in cohort:
         rule = {
             "report": "R is reported alongside the three-metric choice.",
             "reference": "R is capped at the high-heterozygosity reference plan.",

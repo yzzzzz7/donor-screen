@@ -107,7 +107,93 @@ def match_donors(slots, recipients, pairs):
     return states.get((1 << len(slots))-1)
 
 
-def run(config_path, *, missense_policy=None):
+DIRECTIONS = {"rare": 1, "het": 1, "r": -1, "long": -1}
+
+
+def pareto_front(plans):
+    """Keep distinct arrangements even if all four objectives tie."""
+    def dominates(a, b):
+        return all(x >= y for x, y in zip(a, b)) and a != b
+
+    front = {}
+    count = 0
+    for plan in plans:
+        count += 1
+        point = tuple(plan[key] * sign for key, sign in DIRECTIONS.items())
+        if point in front:
+            front[point].append(plan)
+        elif not any(dominates(other, point) for other in front):
+            for other in [p for p in front if dominates(point, p)]:
+                del front[other]
+            front[point] = [plan]
+    bounds = [(min(values), max(values)) for values in zip(*front)]
+    ranked = []
+    for point, ties in front.items():
+        gaps = {key: (high - value) / (high - low) if high > low else 0.0
+                for key, value, (low, high) in zip(DIRECTIONS, point, bounds)}
+        for plan in ties:
+            plan.update(gaps=gaps, score=max(gaps.values()))
+            ranked.append(plan)
+    # Keep every minimum. Display one representative in the ordinary plan outputs.
+    ranked.sort(key=lambda p: (p["score"], -p["rare"], p["hbd"], p["line"]))
+    return count, ranked
+
+
+def balanced_selection(data, pending, lookup):
+    """Rank whole plans after the usual simulated pair batches, separately for each k."""
+    from statistics import mean
+    from missense_screen import annotate, feasible_matings
+
+    long_means = {key: mean(rep[1] for rep in rows) for key, rows in lookup.items()}
+    if not all(math.isfinite(x) and 0 <= x <= 1 for x in long_means.values()):
+        raise ValueError("Invalid simulated long FROH")
+    data["cohort"].update(selection="balanced", missense_policy="balanced")
+    data["frontier"] = []
+    for row in data["results"]:
+        row["r_policy"] = "balanced"
+    for row, groups, pairs, recipients, metrics in pending:
+        def arrangements():
+            for group, options in groups.items():
+                for option in options:
+                    for hbd, r, line in feasible_matings(option, recipients, pairs, row["cap"]):
+                        keys = [pair_key(*pair) for pair in line]
+                        yield dict(k=row["k"], donors=list(group), line=line, hbd=hbd, r=r,
+                                   rare=option["rare"],
+                                   het=math.fsum(pairs[key]["het"] for key in keys) / len(keys),
+                                   long=mean(long_means[key] for key in keys))
+
+        count, front = pareto_front(arrangements())
+        if not front:
+            raise ValueError("No eligible pairing on the balanced frontier")
+        best = front[0]
+        by_group = {}
+        for plan in front:
+            plan["optimal"] = plan["score"] == best["score"]
+            plan["selected"] = plan is best
+            by_group.setdefault(tuple(plan["donors"]), plan)
+        data["frontier"].extend(front)
+        for alt in data["alternatives"]:
+            if alt["k"] != row["k"]:
+                continue
+            alt.pop("pass3", None)
+            alt.pop("r_cap", None)
+            member = by_group.get(tuple(alt["donors"]))
+            alt["on_front"] = member is not None
+            for key in (*DIRECTIONS, "hbd", "score"):
+                alt[key] = member[key] if member else None
+        row.update(metrics(best["line"]))
+        annotate(row, pairs)
+        reason = "Smallest maximum normalized gap across new rare alleles, F1 heterozygosity, R and long FROH."
+        row.update(donors=best["donors"], rare=best["rare"], long=best["long"],
+                   score=best["score"], gaps=best["gaps"], eligible_plans=count,
+                   front_size=len(front), optimal_count=sum(p["optimal"] for p in front),
+                   gain_over_reference=best["rare"] - row["reference_rare"],
+                   change=reason, reason=reason)
+        for key in ("runner_up", "runner_gap", "r_cap"):
+            row.pop(key, None)
+
+
+def run(config_path, *, missense_policy=None, pending=None):
     cfg = json.loads(config_path.read_text(encoding="utf-8-sig"))
     people = cfg["individuals"]
     info = {r["sample"]:r for r in people}
@@ -130,6 +216,8 @@ def run(config_path, *, missense_policy=None):
     policy = missense_policy if missense_policy is not None else cfg.get("missense_policy","report")
     if policy not in ("reference","baseline","report") or (("missense_policy" in cfg or missense_policy is not None) and not r_file):
         raise ValueError("Specify missense_file and a valid missense_policy")
+    if pending is not None and (not r_file or policy != "report"):
+        raise ValueError("Balanced selection requires coding data and no R limit")
     if r_file:
         from missense_screen import attach_pair_counts, annotate, compare, enrich_group_options, minimum_r_for_original_score, decision_intervals
         attach_pair_counts(config_path.parent/r_file,recipients,donors,pairs)
@@ -258,11 +346,14 @@ def run(config_path, *, missense_policy=None):
                           reference_donors=list(reference),reference_pairs=reference_plan["pairs"],reference_rare=reference_plan["rare"],
                           reference_het=reference_plan["het"],reference_r=reference_plan["r"])
             compare(winner,old,r_cap,policy)
-            winner["min_r_for_original_score"]=minimum_r_for_original_score(
-                by_group[tuple(old["donors"])],old,recipients,pairs,cap)
-            if policy=="report":
-                winner["r_intervals"],winner["conditional"]=decision_intervals(by_group,old,recipients,pairs,cap,
-                    {"reference":reference_plan["r"],"baseline":baseline["r"]},metrics)
+            if pending is not None:
+                pending.append((winner, by_group, pairs, recipients, metrics))
+            else:
+                winner["min_r_for_original_score"]=minimum_r_for_original_score(
+                    by_group[tuple(old["donors"])],old,recipients,pairs,cap)
+                if policy=="report":
+                    winner["r_intervals"],winner["conditional"]=decision_intervals(by_group,old,recipients,pairs,cap,
+                        {"reference":reference_plan["r"],"baseline":baseline["r"]},metrics)
             winner["reason"]=winner["change"]
         rows.append(winner)
     result = dict(version="0.2" if r_file else "0.1",cohort=cohort,individuals=people,results=rows,alternatives=alternatives)
@@ -296,14 +387,24 @@ def main():
     with output_file(args.output,"utf-8") as f:
         json.dump(result,f,ensure_ascii=False,indent=2,allow_nan=False)
     if args.csv:
-        with output_file(args.csv,"utf-8-sig",newline="") as f:
-            writer=csv.writer(f)
-            writer.writerow(["Donor count","Selected donors","Expected new rare alleles","Predicted offspring SNP heterozygosity","Predicted recent HBD","Predicted homozygous missense proportion R","Original three-metric selection","Selection with high-heterozygosity R limit","Selection with no-introduction R limit","Rationale"])
-            for r in result["results"]:
-                cases = [("+".join(r["conditional"][key]["donors"]) or "No eligible combination") if "conditional" in r else ""
-                         for key in ("reference","baseline")]
-                writer.writerow([r["k"],"+".join(r["donors"]),r["rare"],r["het"],r["hbd"],r.get("r"),"+".join(r.get("old_donors",[])),*cases,r["reason"]])
+        write_csv(args.csv, result)
     print(f"Results written to {args.output}")
+
+
+def write_csv(path, result):
+    with output_file(path,"utf-8-sig",newline="") as f:
+        writer=csv.writer(f)
+        balanced = "frontier" in result
+        if balanced:
+            writer.writerow(["Donor count", "Selected donors", "Expected new rare alleles", "Predicted offspring SNP heterozygosity", "Predicted recent HBD", "Predicted R", "Long FROH (>1 Mb)", "Maximum normalized gap", "Rationale"])
+            for r in result["results"]:
+                writer.writerow([r["k"], "+".join(r["donors"]), r["rare"], r["het"], r["hbd"], r.get("r"), r.get("long"), r.get("score"), r["reason"]])
+            return
+        writer.writerow(["Donor count","Selected donors","Expected new rare alleles","Predicted offspring SNP heterozygosity","Predicted recent HBD","Predicted homozygous missense proportion R","Original three-metric selection","Selection with high-heterozygosity R limit","Selection with no-introduction R limit","Rationale"])
+        for r in result["results"]:
+            cases = [("+".join(r["conditional"][key]["donors"]) or "No eligible combination") if "conditional" in r else ""
+                     for key in ("reference","baseline")]
+            writer.writerow([r["k"],"+".join(r["donors"]),r["rare"],r["het"],r["hbd"],r.get("r"),"+".join(r.get("old_donors",[])),*cases,r["reason"]])
 
 
 if __name__ == "__main__":
