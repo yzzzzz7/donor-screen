@@ -84,6 +84,22 @@ ZH.update({
 })
 
 
+ZH.update({
+    "Plan comparison": "方案对比",
+    "Balanced (recommended)": "综合平衡（推荐）",
+    "Rare-first": "稀有变异优先",
+    "Pairings (donor to recipient)": "配对（供体到受体）",
+    "Download comparison workbook": "下载方案对比表",
+    "F1 heterozygosity (%)": "F1 杂合率（%）",
+    "Total FROH (%)": "总 FROH（%）",
+    "Long FROH (%)": "长片段 FROH（%）",
+    "Rare-first selection. Automatic comparison requires both CDS input and an autosome BED.": "本次采用稀有变异优先。自动比较两套方案需要同时提供 CDS 数据和常染色体 BED。",
+    "Rare-first selection requested.": "本次指定稀有变异优先。",
+    "Explicit R limit applied.": "本次采用指定的 R 上限。",
+    "No eligible mating arrangements.": "没有符合条件的配对方案。"
+})
+
+
 def translate(match):
     raw = match.group(1)
     text = " ".join(raw.split())

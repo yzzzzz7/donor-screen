@@ -30,7 +30,7 @@ jobs:
           conda config --env --add channels https://raw.githubusercontent.com/yzzzzz7/donor-screen/main
           export CONDA_ALWAYS_YES=true
           conda install donor-screen
-          donor-screen --version | grep -Fx "donor-screen 0.2.15"
+          donor-screen --version | grep -Fx "donor-screen 0.2.16"
       - name: Run the documented synthetic example
         shell: bash -el {0}
         run: |
@@ -50,8 +50,9 @@ jobs:
           assert data["cohort"]["offspring_count"] == 3
           assert len(selected["donors"]) == len(selected["reference_donors"]) == 2
           assert len(control["pairs"]) == len(selected["pairs"]) == len(selected["reference_pairs"]) == 3
-          assert selected["donors"] != selected["reference_donors"]
-          assert selected["rare"] >= 1.25 * selected["reference_rare"] > 0
+          first = data["rare_first"][1]
+          assert first["donors"] != first["reference_donors"]
+          assert first["rare"] >= 1.25 * first["reference_rare"] > 0
           assert selected["hbd"] <= selected["cap"]
           assert data["predicted_froh"]["replicates_per_pair"] == 50
           assert data["predicted_froh"]["all_recipient_donor_pairs"]
@@ -102,8 +103,8 @@ jobs:
       - name: Compare balanced selection against the same default simulations
         shell: bash -el {0}
         run: |
-          donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --balanced --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-balanced
-          python test/test_balanced.py demo-two-donors demo-balanced
+          donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --rare-first --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-rare
+          python test/test_balanced.py demo-rare demo-two-donors
           if donor-screen x y --out invalid --balanced 2>error.log; then exit 1; fi
           grep -F -- '--balanced requires' error.log
           if donor-screen x y --out invalid --balanced --cds-sites x --froh-bed y --r-policy baseline 2>error.log; then exit 1; fi
@@ -135,6 +136,7 @@ jobs:
           assert mapping_row[mapping_header.index("Publication DOI")] == "10.1234/example"
           assert mapping_row[mapping_header.index("PubMed ID")] == "123"
           mapping_book.close()
+          assert "Rare-first selection" in (base / "basic/report.html").read_text()
           assert "下载已知变异坐标匹配表" in (base / "basic/report.html").read_text()
           assert (base / "basic/06_known_variants/database-provenance.json").exists()
           assert all(row["r"] is None for row in result["pairwise"])
@@ -168,7 +170,7 @@ jobs:
           path: |
             demo-two-donors/report.html
             demo-two-donors/results.json
-            demo-two-donors/05_pairwise/results.xlsx
+            demo-two-donors/*/*.xlsx
       - name: Show stage logs on failure
         if: failure()
         shell: bash

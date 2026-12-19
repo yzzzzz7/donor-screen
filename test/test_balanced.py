@@ -36,6 +36,18 @@ book.close()
 with (out / "results.csv").open(encoding="utf-8-sig") as f:
     assert list(csv.DictReader(f))[-1]["Selected donors"] == "+".join(b["donors"])
 page = (out / "report.html").read_text()
+assert "Balanced (recommended)" in page and "综合平衡（推荐）" in page
+assert "Rare-first" in page and "稀有变异优先" in page
+assert balanced["rare_first"][1]["pairs"] == a["pairs"]
+book = load_workbook(out / "01_selection/comparison.xlsx", read_only=True)
+header, recommended, original = list(book.active.values)
+book.close()
+for row, plan, key in [(recommended, b, "Selected"), (original, a, "Rare-first")]:
+    froh = next(x for x in balanced["predicted_froh"]["plans"] if x["plan"] == key)
+    assert row[2] == ", ".join(plan["donors"])
+    assert row[3] == ", ".join(p["parent1"]+" to "+p["parent2"] for p in plan["pairs"])
+    assert row[4:] == (plan["rare"], plan["het"]*100, plan["hbd"], plan["r"]*100, froh["total"]*100, froh["long"]*100)
+    print("Comparison", row)
 assert "综合平衡筛选" in page and "pareto.xlsx" in page
 assert "FROH did not enter" not in page and "alongside the three-metric choice" not in page
 print("Eligible, Pareto, selected, gap", b["eligible_plans"], len(front), b["donors"], b["score"])

@@ -125,6 +125,8 @@ def predict(data, genotypes, names, bed, chr_set, out, count, seed, *, extra_gen
     if rerank is not None:
         rerank(lookup)
         plans = list(plans_for(data["results"]))
+        plans.extend(dict(row, plan="Rare-first") for row in data["rare_first"]
+                     if row["k"] and row["pairs"])
     summary = []
     for plan in plans:
         matings = [lookup[pair_key(pair)] for pair in plan["pairs"]]

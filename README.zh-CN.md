@@ -2,17 +2,17 @@
 
 [English](README.md)
 
-根据一个联合 SNP VCF 和样品角色表筛选遗传拯救供体。默认先限制亲缘关系和预计近期同祖纯合（HBD），再选择预计能向后代传递最多种受体样本中未检出稀有等位基因的方案。加 `--balanced` 可综合考虑四项后代指标。
+提供编码区注释和常染色体 BED 时，一次运行同时比较两套供体和配对方案，默认推荐综合平衡方案。仅提供联合 VCF 和样品名单时采用稀有变异优先方案。
 
 ## Linux 安装
 
-**Linux x86-64 版 0.2.15** 支持综合平衡筛选和已知疾病变异筛查。以下命令明确指定项目渠道和版本。
+**Linux x86-64 版 0.2.16** 支持综合平衡筛选和已知疾病变异筛查。以下命令明确指定项目渠道和版本。
 
 ```bash
 conda create -n donor-screen --override-channels \
   -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
   -c conda-forge -c bioconda --strict-channel-priority --no-default-packages \
-  donor-screen=0.2.15
+  donor-screen=0.2.16
 conda activate donor-screen
 donor-screen --version
 ```
@@ -27,13 +27,13 @@ conda install donor-screen
 donor-screen --version
 ```
 
-已安装旧版的用户可运行 `conda update donor-screen`。仅使用 [Bioconda](https://anaconda.org/bioconda/donor-screen) 时，可安装的版本取决于官方发布进度（[更新申请](https://github.com/bioconda/bioconda-recipes/pull/72701)）。
+已安装旧版的用户可运行 `conda update donor-screen`。仅使用 [Bioconda](https://anaconda.org/bioconda/donor-screen) 时，可安装的版本取决于官方发布进度（[更新申请](https://github.com/bioconda/bioconda-recipes/pulls?q=donor-screen)）。
 
-安装时会自动获取 PLINK、bcftools、Java 和 R 等依赖，以及所需版本的 Beagle 和 RZooRoH。KING 亲缘关系由 PLINK 2 计算。[Bioconda 配方](https://github.com/bioconda/bioconda-recipes/pull/72231) 在 bioconda-recipes 中维护。参见 [Linux 安装测试](https://github.com/yzzzzz7/donor-screen/actions/runs/48923572696)。
+安装时会自动获取 PLINK、bcftools、Java 和 R 等依赖，以及所需版本的 Beagle 和 RZooRoH。KING 亲缘关系由 PLINK 2 计算。[Bioconda 配方](https://github.com/bioconda/bioconda-recipes/pull/72231) 在 bioconda-recipes 中维护。参见 [Linux 安装测试](https://github.com/yzzzzz7/donor-screen/actions/workflows/public-vcf-smoke.yml)。
 
 ## 更新已知变异数据库
 
-通过项目渠道安装 **0.2.15** 后，运行以下命令建立本地 OMIA 数据库：
+通过项目渠道安装 **0.2.16** 后，运行以下命令建立本地 OMIA 数据库：
 
 ```bash
 donor-screen update-known-db --output omia-known.json
@@ -43,7 +43,7 @@ donor-screen update-known-db --output omia-known.json
 
 ## 可直接运行的模拟数据示例
 
-安装 donor-screen 0.2.15 后，在仓库根目录运行以下命令。示例使用模拟 VCF，计划引入 **2 个供体、繁育 3 个 F1 后代**，并针对每个亲本配对模拟 **50 个 F1 后代**以估计 FROH。
+安装 donor-screen 0.2.16 后，在仓库根目录运行以下命令。示例使用模拟 VCF，计划引入 **2 个供体、繁育 3 个 F1 后代**，并针对每个亲本配对模拟 **50 个 F1 后代**以估计 FROH。
 
 ```bash
 donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-two-donors
@@ -51,21 +51,17 @@ donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-be
 
 **[测试 VCF](test/input/synthetic-contrast.vcf.gz)** · **[完整的 18 个配对 Excel 结果](https://yzzzzz7.github.io/donor-screen/05_pairwise/results.xlsx)** · [中英文示例报告](https://yzzzzz7.github.io/donor-screen/)
 
-18 个配对的预期 F1 SNP 杂合率为 **14.7%–23.4%**。18 个配对的总 FROH 均大于零，其中 6 个配对的长片段 FROH（>1 Mb）大于零。入选的双供体方案预计新增 **650.0** 个稀有等位基因，而高杂合率参考方案为 **147.5** 个。
+18 个配对的预期 F1 SNP 杂合率为 **14.7%–23.4%**。18 个配对的总 FROH 均大于零，其中 6 个配对的长片段 FROH（>1 Mb）大于零。稀有变异优先的双供体方案预计新增 **650.0** 个稀有等位基因，而高杂合率参考方案为 **147.5** 个。
 
 示例使用人工构建的基因型与 CDS 注释，不代表真实种群的实证结果。完整配对工作簿保留全部 18 个配对，首列为 KING 系数，两个 FROH 指标均有结果。
 
-## 可选的综合平衡筛选
+## 比较两套方案
 
-使用同一个测试 VCF，在仓库根目录运行以下命令。
+上面的命令一次完成两种筛选。打开 `report.html` 或 `01_selection/comparison.xlsx`，每个供体名额下的两行分别列出推荐的综合平衡方案和稀有变异优先方案，包括供体、配对、新增稀有等位基因种数、F1 杂合率、近期 HBD、R、总 FROH 和长片段 FROH。
 
-```bash
-donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --balanced --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-balanced
-```
+两套方案共用亲缘和近期 HBD 限制以及同一批模拟结果。综合平衡方案在帕累托前沿上等权考虑新增稀有变异、F1 杂合率、R 和长片段 FROH，选择最大标准化差距最小的方案。R 可以高于无引入对照。稀有变异优先方案在预计新增种数相同时选择近期 HBD 较低者。
 
-两种模式使用相同的亲缘、供体亲缘簇和平均近期 HBD 限制。默认按新增稀有等位基因种数排序，同值时优先选择近期 HBD 较低的方案。综合平衡模式同时追求更多新增稀有等位基因、更高的 F1 杂合率、更低的纯合错义变异比例 R 和更低的长片段 FROH（>1 Mb）。R 在这里参与评分，允许高于无引入对照。
-
-需要 `--froh-bed` 和 `--cds-sites` 或 `--cds-panel`。每个供体名额单独比较全部达标配对。软件在帕累托前沿上对四项指标等权，选择最大标准化差距最小的方案。[计算细节](usage.md)包括并列方案的处理。打开 `demo-balanced/report.html` 查看入选结果，`03_combinations/pareto.xlsx` 列出前沿上的配对与各项差距。
+自动比较需要 `--froh-bed` 和 `--cds-sites` 或 `--cds-panel`。缺少任一类输入时采用稀有变异优先。`--balanced` 要求输入完整，`--rare-first` 单独运行原方案。明确指定 R 上限时沿用该限制。[方法详情](usage.md)
 
 ## 真实数据示例：欧亚猞猁
 

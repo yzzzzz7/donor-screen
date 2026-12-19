@@ -2,17 +2,17 @@
 
 [简体中文](README.zh-CN.md)
 
-Screen donor–recipient pairings for genetic rescue from a joint SNP VCF and a sample sheet. By default the software applies kinship and predicted recent HBD limits, then maximizes the expected number of distinct rare alleles newly transmitted to the offspring. Add `--balanced` for four-objective selection.
+With coding annotations and an autosome BED, one run compares two mating plans and recommends the balanced plan. With a joint VCF and sample sheet alone, selection prioritizes rare-allele gain.
 
 ## Install on Linux
 
-**Version 0.2.15 for Linux x86-64** includes balanced selection and known disease-variant screening. Install this release directly from the project channel.
+**Version 0.2.16 for Linux x86-64** includes balanced selection and known disease-variant screening. Install this release directly from the project channel.
 
 ```bash
 conda create -n donor-screen --override-channels \
   -c https://raw.githubusercontent.com/yzzzzz7/donor-screen/main \
   -c conda-forge -c bioconda --strict-channel-priority --no-default-packages \
-  donor-screen=0.2.15
+  donor-screen=0.2.16
 conda activate donor-screen
 donor-screen --version
 ```
@@ -27,13 +27,13 @@ conda install donor-screen
 donor-screen --version
 ```
 
-For an existing installation use `conda update donor-screen`. If you use only [Bioconda](https://anaconda.org/bioconda/donor-screen) and conda-forge, availability depends on the [Bioconda update](https://github.com/bioconda/bioconda-recipes/pull/72701).
+For an existing installation use `conda update donor-screen`. If you use only [Bioconda](https://anaconda.org/bioconda/donor-screen) and conda-forge, availability depends on the [Bioconda update](https://github.com/bioconda/bioconda-recipes/pulls?q=donor-screen).
 
-Installation fetches PLINK, bcftools, Java and R dependencies, along with the required Beagle and RZooRoH versions. KING is provided by PLINK 2. The [Bioconda recipe](https://github.com/bioconda/bioconda-recipes/pull/72231) is maintained in bioconda-recipes. See the [Linux installation test](https://github.com/yzzzzz7/donor-screen/actions/runs/48923572696).
+Installation fetches PLINK, bcftools, Java and R dependencies, along with the required Beagle and RZooRoH versions. KING is provided by PLINK 2. The [Bioconda recipe](https://github.com/bioconda/bioconda-recipes/pull/72231) is maintained in bioconda-recipes. See the [Linux installation test](https://github.com/yzzzzz7/donor-screen/actions/workflows/public-vcf-smoke.yml).
 
 ## Update the known-variant database
 
-After installing **0.2.15** from the project channel, create the local OMIA database with:
+After installing **0.2.16** from the project channel, create the local OMIA database with:
 
 ```bash
 donor-screen update-known-db --output omia-known.json
@@ -43,7 +43,7 @@ donor-screen update-known-db --output omia-known.json
 
 ## Copy-and-run synthetic example
 
-After installing donor-screen 0.2.15, run this command from the repository root. It uses one synthetic VCF and plans **2 donors and 3 F1 slots**, with **50 simulated F1 per pair** for FROH.
+After installing donor-screen 0.2.16, run this command from the repository root. It uses one synthetic VCF and plans **2 donors and 3 F1 slots**, with **50 simulated F1 per pair** for FROH.
 
 ```bash
 donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --known-variants test/input/synthetic-known-variants.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-two-donors
@@ -51,21 +51,17 @@ donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-be
 
 **[Test VCF](test/input/synthetic-contrast.vcf.gz)** · **[Complete 18-pair Excel workbook](https://yzzzzz7.github.io/donor-screen/05_pairwise/results.xlsx)** · [Bilingual report](https://yzzzzz7.github.io/donor-screen/)
 
-Across the 18 pairs, expected F1 SNP heterozygosity ranges from **14.7% to 23.4%**. Total FROH is above zero in **18 pairs** and long FROH (>1 Mb) is above zero in **6 pairs**. The selected two-donor plan adds **650.0** expected rare alleles versus **147.5** for the high-heterozygosity reference.
+Across the 18 pairs, expected F1 SNP heterozygosity ranges from **14.7% to 23.4%**. Total FROH is above zero in **18 pairs** and long FROH (>1 Mb) is above zero in **6 pairs**. The rare-first two-donor plan adds **650.0** expected rare alleles versus **147.5** for the high-heterozygosity reference.
 
 The fixture uses artificial genotypes and CDS labels. The complete pairwise workbook preserves all 18 pairs, with KING in the first column and both FROH columns filled.
 
-## Optional balanced selection
+## Compare the two plans
 
-Use the same test VCF from the repository root.
+The example above generates both plans. Open `report.html` or `01_selection/comparison.xlsx` for adjacent rows per donor count. The recommended balanced plan and the rare-first plan show donors, pairings, distinct new rare alleles, F1 heterozygosity, recent HBD, R, total FROH and long FROH.
 
-```bash
-donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --balanced --froh-bed test/input/autosomes.bed --cds-sites test/input/synthetic-cds.tsv --froh-chr-set 1 -k 2 -n 3 -r 50 -t 2 --java-memory 2g --out demo-balanced
-```
+Both plans share kinship and recent HBD constraints and the same simulations. Balanced selection minimizes the largest equally weighted normalized gap on the Pareto front for rare gain, F1 heterozygosity, R and long FROH. R can exceed the no-introduction value. Rare-first selection breaks rare-gain ties by lower recent HBD.
 
-Both modes share the kinship, donor-cluster and mean recent HBD limits. The default breaks rare-gain ties by lower recent HBD. Balanced mode favors more distinct new rare alleles, higher F1 heterozygosity, lower homozygous missense proportion R and lower long FROH (>1 Mb). R may exceed the no-introduction value.
-
-Supply `--froh-bed` and either `--cds-sites` or `--cds-panel`. For each donor count, all eligible mating arrangements compete. The program minimizes the largest equally weighted normalized gap on the Pareto front. See [calculation and tie handling](usage.md). Open `demo-balanced/report.html` for the displayed plan and `03_combinations/pareto.xlsx` for frontier pairings and metric gaps.
+Automatic comparison requires `--froh-bed` and either `--cds-sites` or `--cds-panel`. With either input class absent, the program uses rare-first selection. Use `--balanced` to require full inputs or `--rare-first` to run only the original strategy. Explicit R limits retain their own selection rule. [Methods](usage.md)
 
 ## Real-data example: Eurasian lynx
 

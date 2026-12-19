@@ -239,6 +239,31 @@ def write_pairwise(out, rows):
                    total=total, long=long, replicates=len(values))
 
 
+def comparison(out, data):
+    columns = {"k": "Donor count", "strategy": "Plan", "donors": "Donors",
+               "line": "Pairings (donor to recipient)", "rare": "Expected new rare alleles",
+               "het": "F1 heterozygosity (%)", "hbd": "Predicted recent HBD", "r": "R (%)",
+               "total": "Total FROH (%)", "long": "Long FROH (%)"}
+    plans = {(p["k"], p["plan"]): p for p in data["predicted_froh"]["plans"]}
+    rows = []
+    for result in data["results"]:
+        k = result["k"]
+        if not k or not result["pairs"]:
+            continue
+        for key, strategy in (("Selected", "Balanced (recommended)"), ("Rare-first", "Rare-first")):
+            p = plans[k, key]
+            rows.append(dict(k=k, strategy=strategy, donors=p["donors"],
+                             line=", ".join(x["parent1"] + " to " + x["parent2"] for x in p["pairs"]),
+                             rare=p["rare"], hbd=p["hbd"],
+                             **{field: 100 * p[field] for field in ("het", "r", "total", "long")}))
+    if not rows:
+        return "<p>No eligible mating arrangements.</p>"
+    write_xlsx(out / "01_selection" / "comparison.xlsx", columns, rows)
+    return ('<section><h2>Plan comparison</h2>'
+            '<p><a href="01_selection/comparison.xlsx">Download comparison workbook</a></p>'
+            + html_table(columns, rows) + '</section>')
+
+
 def write_report(out, *, extra_section=""):
     data = json.loads((out / "results.json").read_text(encoding="utf-8"))
     results = data["results"]
@@ -314,6 +339,14 @@ def write_report(out, *, extra_section=""):
         method = ("<p>R is the mean across predicted offspring of the expected homozygous ALT "
                   "missense count divided by the expected homozygous ALT CDS count. "
                   + rule[cohort["missense_policy"]] + "</p>")
+    if balanced:
+        method = comparison(out, data) + method
+    elif cohort.get("missense_policy") in ("baseline", "reference"):
+        method = "<p>Explicit R limit applied.</p>" + method
+    elif "missense_policy" in cohort and "predicted_froh" in data:
+        method = "<p>Rare-first selection requested.</p>" + method
+    else:
+        method = "<p>Rare-first selection. Automatic comparison requires both CDS input and an autosome BED.</p>" + method
     page = f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Donor-screen report</title>

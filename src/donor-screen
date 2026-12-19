@@ -225,10 +225,14 @@ def run(args):
         build_coding_pairs(panel, conf, out / "coding-pairs.tsv")
     build_panel(conf,joint)
     rerank = None
-    if args.balanced:
+    dual = bool(annotation and args.froh_bed and not args.rare_first
+                and args.r_policy in (None, "report"))
+    if dual:
         from screen import run as screen_plans, balanced_selection, write_csv
         pending = []
         data = screen_plans(conf, pending=pending)
+        from copy import deepcopy
+        data["rare_first"] = deepcopy(data["results"])
         def rerank(lookup):
             balanced_selection(data, pending, lookup)
     else:
@@ -238,7 +242,7 @@ def run(args):
         from predict_roh import predict, report_section
 
         output = out / "results.json"
-        if not args.balanced:
+        if not dual:
             data = json.loads(output.read_text(encoding="utf-8"))
         summary = predict(data, vcf(out / "phased.vcf.gz", ids), ids, args.froh_bed,
                           args.froh_chr_set, out / "04_predicted_froh",
@@ -250,9 +254,9 @@ def run(args):
                                      bed_sha256=hashlib.sha256(args.froh_bed.read_bytes()).hexdigest(),
                                      plans=summary)
         output.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-        if args.balanced:
+        if dual:
             write_csv(out / "results.csv", data)
-        section = report_section(summary, args.froh_replicates, args.froh_seed, balanced=args.balanced)
+        section = report_section(summary, args.froh_replicates, args.froh_seed, balanced=dual)
     known_file = args.known_variants
     if args.known_database:
         from map_known import main as map_known_main
@@ -306,10 +310,12 @@ def run(args):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__, epilog="Run donor-screen froh --help for observed FROH.")
-    cli.add_argument("--version", action="version", version="donor-screen 0.2.15")
-    cli.add_argument("--balanced", action="store_true",
+    cli.add_argument("--version", action="version", version="donor-screen 0.2.16")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--rare-first", action="store_true", help="Run only the original rare-first selection")
+    mode.add_argument("--balanced", action="store_true",
                      help="Balance rare gain, F1 heterozygosity, R and long FROH after kinship and recent HBD limits. "
-                          "Requires --froh-bed and CDS input. Default: rare gain first.")
+                          "Require both inputs. By default CDS and --froh-bed enable both plans with balanced recommended.")
     cli.add_argument("vcf",type=Path)
     cli.add_argument("samples",type=Path)
     cli.add_argument("--out",type=Path,required=True)
