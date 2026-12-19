@@ -27,7 +27,7 @@ conda install donor-screen
 donor-screen --version
 ```
 
-已安装旧版的用户可运行 `conda update donor-screen`。仅使用 [Bioconda](https://anaconda.org/bioconda/donor-screen) 时，可安装的版本取决于官方发布进度（[更新申请](https://github.com/bioconda/bioconda-recipes/pulls?q=donor-screen)）。
+已安装旧版的用户可运行 `conda update donor-screen`。仅使用 [Bioconda](https://anaconda.org/bioconda/donor-screen) 时，可安装的版本取决于官方发布进度（[更新申请](https://github.com/bioconda/bioconda-recipes/pull/73680)）。
 
 安装时会自动获取 PLINK、bcftools、Java 和 R 等依赖，以及所需版本的 Beagle 和 RZooRoH。KING 亲缘关系由 PLINK 2 计算。[Bioconda 配方](https://github.com/bioconda/bioconda-recipes/pull/72231) 在 bioconda-recipes 中维护。参见 [Linux 安装测试](https://github.com/yzzzzz7/donor-screen/actions/workflows/public-vcf-smoke.yml)。
 
@@ -56,6 +56,15 @@ donor-screen test/input/synthetic-contrast.vcf.gz test/input/roles.tsv --froh-be
 示例使用人工构建的基因型与 CDS 注释，不代表真实种群的实证结果。完整配对工作簿保留全部 18 个配对，首列为 KING 系数，两个 FROH 指标均有结果。
 
 ## 比较两套方案
+
+[下载两套方案的 Excel 对比表](https://yzzzzz7.github.io/donor-screen/01_selection/comparison.xlsx)
+
+| 方案 | 供体 | 预计新增数 | F1 杂合率 | 近期 HBD | R | 总 FROH | 长 FROH |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 综合平衡（推荐） | Donor_02, Donor_03 | 447.5 | 18.23% | 1.014 × 10⁻⁹ | 48.79% | 24.83% | 0% |
+| 稀有变异优先 | Donor_01, Donor_03 | 650.0 | 20.72% | 6.520 × 10⁻¹⁰ | 48.88% | 15.13% | 0% |
+
+在这份模拟数据中，综合平衡方案的 R 较低，预计新增数和杂合率也较低，总 FROH 较高。两套方案的长片段 FROH 均为零。评分使用长片段 FROH，总 FROH 单独报告。
 
 上面的命令一次完成两种筛选。打开 `report.html` 或 `01_selection/comparison.xlsx`，每个供体名额下的两行分别列出推荐的综合平衡方案和稀有变异优先方案，包括供体、配对、新增稀有等位基因种数、F1 杂合率、近期 HBD、R、总 FROH 和长片段 FROH。
 

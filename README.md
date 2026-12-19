@@ -27,7 +27,7 @@ conda install donor-screen
 donor-screen --version
 ```
 
-For an existing installation use `conda update donor-screen`. If you use only [Bioconda](https://anaconda.org/bioconda/donor-screen) and conda-forge, availability depends on the [Bioconda update](https://github.com/bioconda/bioconda-recipes/pulls?q=donor-screen).
+For an existing installation use `conda update donor-screen`. If you use only [Bioconda](https://anaconda.org/bioconda/donor-screen) and conda-forge, availability depends on the [Bioconda update](https://github.com/bioconda/bioconda-recipes/pull/73680).
 
 Installation fetches PLINK, bcftools, Java and R dependencies, along with the required Beagle and RZooRoH versions. KING is provided by PLINK 2. The [Bioconda recipe](https://github.com/bioconda/bioconda-recipes/pull/72231) is maintained in bioconda-recipes. See the [Linux installation test](https://github.com/yzzzzz7/donor-screen/actions/workflows/public-vcf-smoke.yml).
 
@@ -56,6 +56,15 @@ Across the 18 pairs, expected F1 SNP heterozygosity ranges from **14.7% to 23.4%
 The fixture uses artificial genotypes and CDS labels. The complete pairwise workbook preserves all 18 pairs, with KING in the first column and both FROH columns filled.
 
 ## Compare the two plans
+
+[Download the Excel comparison](https://yzzzzz7.github.io/donor-screen/01_selection/comparison.xlsx)
+
+| Plan | Donors | New rare alleles | F1 heterozygosity | Recent HBD | R | Total FROH | Long FROH |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Balanced (recommended) | Donor_02, Donor_03 | 447.5 | 18.23% | 1.014 × 10⁻⁹ | 48.79% | 24.83% | 0% |
+| Rare-first | Donor_01, Donor_03 | 650.0 | 20.72% | 6.520 × 10⁻¹⁰ | 48.88% | 15.13% | 0% |
+
+In this synthetic example the balanced plan has lower R, fewer new rare alleles, lower heterozygosity and higher total FROH. Long FROH is zero for both plans. The score uses long FROH. Total FROH is reported separately.
 
 The example above generates both plans. Open `report.html` or `01_selection/comparison.xlsx` for adjacent rows per donor count. The recommended balanced plan and the rare-first plan show donors, pairings, distinct new rare alleles, F1 heterozygosity, recent HBD, R, total FROH and long FROH.
 
